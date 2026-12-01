@@ -1,8 +1,6 @@
-package org.wwss.addon.modules.elytrafly;
+package org.wwss.addon.utils.elytra;
 
-/**
- * Per-glide elytra speed state shared by the manual and target-path flight modules.
- */
+/** Tracks acceleration for one continuous elytra-glide session. */
 public final class ElytraSpeedRamp {
     public static final int LAGBACK_COOLDOWN_TICKS = 20 * 5;
 
@@ -51,7 +49,6 @@ public final class ElytraSpeedRamp {
         double initial = Math.max(0.1, initialSpeed);
         double maximum = Math.max(initial, maxSpeed);
         if (!enabled || cooldownTicks > 0) return initial;
-
         return Math.min(maximum, initial + Math.max(0.0, increasePerSecond) * activeGlideTicks / 20.0);
     }
 

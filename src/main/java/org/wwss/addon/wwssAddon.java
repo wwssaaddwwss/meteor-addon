@@ -7,10 +7,10 @@ import meteordevelopment.meteorclient.systems.hud.HudGroup;
 import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import org.slf4j.Logger;
-import org.wwss.addon.modules.ElytraFly;
 import org.wwss.addon.modules.NoCrash;
+import org.wwss.addon.modules.betterelytrafly.BetterElytraFly;
 
-public class AddonTemplate extends MeteorAddon {
+public class wwssAddon extends MeteorAddon {
     public static final Logger LOG = LogUtils.getLogger();
     public static final Category CATEGORY = new Category("Example");
     public static final HudGroup HUD_GROUP = new HudGroup("Example");
@@ -19,10 +19,9 @@ public class AddonTemplate extends MeteorAddon {
     public void onInitialize() {
         LOG.info("Initializing Meteor Addon Template");
 
-//        // Modules
-//        Modules.get().add(new ModuleExample());
-        Modules.get().add(new ElytraFly());
+        // Modules
         Modules.get().add(new NoCrash());
+        Modules.get().add(new BetterElytraFly(wwssAddon.CATEGORY));
 //
 //        // Commands
 //        Commands.add(new CommandExample());

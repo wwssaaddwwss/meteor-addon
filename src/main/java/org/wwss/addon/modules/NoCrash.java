@@ -9,7 +9,7 @@ import meteordevelopment.orbit.EventHandler;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import org.wwss.addon.AddonTemplate;
+import org.wwss.addon.wwssAddon;
 
 public class NoCrash extends Module {
 
@@ -28,7 +28,7 @@ public class NoCrash extends Module {
         .build());
 
     public NoCrash() {
-        super(AddonTemplate.CATEGORY, "NoCrash", "a module to stop moving when elytra flying.");
+        super(wwssAddon.CATEGORY, "NoCrash", "a module to stop moving when elytra flying.");
     }
 
     private boolean hasBlockAhead(double maxDistance) {

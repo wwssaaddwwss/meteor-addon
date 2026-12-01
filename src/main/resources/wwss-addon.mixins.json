@@ -3,6 +3,8 @@
   "package": "org.wwss.addon.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "BetterElytraPlayerMixin",
+    "BetterElytraClientPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
