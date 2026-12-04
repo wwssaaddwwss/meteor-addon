@@ -14,6 +14,7 @@ import meteordevelopment.meteorclient.systems.modules.misc.InventoryTweaks;
 import meteordevelopment.meteorclient.utils.player.FindItemResult;
 import meteordevelopment.meteorclient.utils.player.InvUtils;
 import meteordevelopment.orbit.EventHandler;
+import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.EquipmentSlot;
@@ -23,6 +24,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -68,6 +70,15 @@ public class BetterElytraFly extends Module {
         .name("NoCrash")
         .description("anti crash when closing obstacle")
         .defaultValue(true)
+        .build());
+
+    private final Setting<Double> distance = sgGeneral.add(new DoubleSetting.Builder()
+        .name("distance")
+        .defaultValue(5.0)
+        .min(0.0)
+        .max(10.0)
+        .sliderMin(0.0)
+        .sliderMax(10.0)
         .build());
 
     public final Setting<Boolean> speedAcceleration = sgSpeedAcceleration.add(new BoolSetting.Builder()
@@ -155,6 +166,54 @@ public class BetterElytraFly extends Module {
     private int noReplacementWarningCountdown;
     private boolean normalizingMaxSpeed;
 
+    private boolean hasBlockInDirection(Vec3d horizontalDir, double maxDistance) {
+        if (mc.player == null || mc.world == null || maxDistance <= 0) return false;
+
+        Vec3d dir = new Vec3d(horizontalDir.x, 0, horizontalDir.z);
+        if (dir.lengthSquared() < 1.0E-8) return false;
+        dir = dir.normalize();
+
+        Vec3d pos = new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ());
+        double step = 0.5;
+
+        for (double d = step; d <= maxDistance; d += step) {
+            BlockPos target = BlockPos.ofFloored(pos.add(dir.multiply(d)));
+            BlockState state = mc.world.getBlockState(target);
+            if (!state.getCollisionShape(mc.world, target).isEmpty()) {
+                return true;
+            }
+        }
+
+        BlockPos endTarget = BlockPos.ofFloored(pos.add(dir.multiply(maxDistance)));
+        return !mc.world.getBlockState(endTarget).getCollisionShape(mc.world, endTarget).isEmpty();
+    }
+
+    private boolean hasBlockAhead(double maxDistance) {
+        if (mc.player == null) return false;
+        Vec3d rotation = mc.player.getRotationVec(1.0f);
+        return hasBlockInDirection(new Vec3d(rotation.x, 0, rotation.z), maxDistance);
+    }
+
+    private float vectorToYaw(double x, double z) {
+        return (float) Math.toDegrees(Math.atan2(-x, z));
+    }
+
+    private void turnTowards(Vec3d horizontalDir) {
+        if (mc.player == null || horizontalDir.lengthSquared() < 1.0E-8) return;
+        float targetYaw = vectorToYaw(horizontalDir.x, horizontalDir.z);
+        mc.player.setYaw(targetYaw);
+        mc.player.headYaw = targetYaw;
+        info("angle changed to " + mc.player.getYaw());
+    }
+
+    private void stopElytraFlight() {
+        if (mc.player == null) return;
+        if (mc.player.isGliding()) {
+            mc.player.stopGliding();
+        }
+        mc.player.setVelocity(0.0, 0.0, 0.0);
+    }
+
     public BetterElytraFly(Category category) {
         super(category, "better-elytra-fly", "Improves elytra flight control and can automatically replace a nearly broken elytra.");
     }
@@ -193,6 +252,28 @@ public class BetterElytraFly extends Module {
             hasElytra = false;
             speedRamp.reset();
             return;
+        }
+        if (NoCrash.get() && mc.player.isGliding() && hasBlockAhead(distance.get())) {
+            Vec3d rot = mc.player.getRotationVec(1.0f);
+            Vec3d forward = new Vec3d(rot.x, 0, rot.z);
+
+            if (forward.lengthSquared() > 1.0E-8) {
+                forward = forward.normalize();
+                Vec3d leftTangent = new Vec3d(-forward.z, 0, forward.x);
+                Vec3d rightTangent = new Vec3d(forward.z, 0, -forward.x);
+
+                boolean leftBlocked = hasBlockInDirection(leftTangent, distance.get());
+                boolean rightBlocked = hasBlockInDirection(rightTangent, distance.get());
+
+                if (!leftBlocked) {
+                    turnTowards(leftTangent);
+                } else if (!rightBlocked) {
+                    turnTowards(rightTangent);
+                } else {
+                    stopElytraFlight();
+                    return;
+                }
+            }
         }
         ItemStack chestStack = mc.player.getEquippedStack(EquipmentSlot.CHEST);
         hasElytra = isUsableElytra(chestStack);

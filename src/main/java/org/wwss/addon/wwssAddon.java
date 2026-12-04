@@ -12,8 +12,8 @@ import org.wwss.addon.modules.betterelytrafly.BetterElytraFly;
 
 public class wwssAddon extends MeteorAddon {
     public static final Logger LOG = LogUtils.getLogger();
-    public static final Category CATEGORY = new Category("Example");
-    public static final HudGroup HUD_GROUP = new HudGroup("Example");
+    public static final Category CATEGORY = new Category("wwss-addon");
+    public static final HudGroup HUD_GROUP = new HudGroup("wwss-addon");
 
     @Override
     public void onInitialize() {
