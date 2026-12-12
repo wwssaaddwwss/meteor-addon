@@ -1,5 +1,10 @@
-name: Publish Development Build
-on: push
+name: Build
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -22,13 +27,3 @@ jobs:
 
       - name: Build with Gradle
         run: ./gradlew build
-
-      - name: Release
-        uses: softprops/action-gh-release@v3
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          tag_name: snapshot
-          name: Dev Build
-          prerelease: true
-          files: |
-            ./build/libs/*.jar
