@@ -7,6 +7,7 @@ import meteordevelopment.meteorclient.systems.hud.HudGroup;
 import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import org.slf4j.Logger;
+import org.wwss.addon.modules.Burrow;
 import org.wwss.addon.modules.NoCrash;
 import org.wwss.addon.modules.betterelytrafly.BetterElytraFly;
 
@@ -22,6 +23,7 @@ public class wwssAddon extends MeteorAddon {
         // Modules
         Modules.get().add(new NoCrash());
         Modules.get().add(new BetterElytraFly(wwssAddon.CATEGORY));
+        Modules.get().add(new Burrow());
 //
 //        // Commands
 //        Commands.add(new CommandExample());
