@@ -83,19 +83,19 @@ public class Burrow extends Module {
     private final SettingGroup sgLagback = settings.createGroup("Lagback");
     private final SettingGroup sgFakeMove = settings.createGroup("Fake Move");
 
-    private final Setting<RotateMode> rotate = sgGeneral.add(new EnumSetting.Builder()
+    private final Setting<RotateMode> rotate = sgGeneral.add(new EnumSetting.Builder<RotateMode>()
         .name("Rotate Mode")
         .description("How to rotate while placing. Bypass uses Meteor's rotation, Normal also faces the block, None does not rotate.")
         .defaultValue(RotateMode.Bypass)
         .build());
 
-    private final Setting<LagBackMode> lagMode = sgLagback.add(new EnumSetting.Builder()
+    private final Setting<LagBackMode> lagMode = sgLagback.add(new EnumSetting.Builder<LagBackMode>()
         .name("Lag Mode")
         .description("Packet sequence sent after placing, to lag the player back into the block.")
         .defaultValue(LagBackMode.TrollHack)
         .build());
 
-    private final Setting<LagBackMode> aboveLagMode = sgLagback.add(new EnumSetting.Builder()
+    private final Setting<LagBackMode> aboveLagMode = sgLagback.add(new EnumSetting.Builder<LagBackMode>()
         .name("Move Lag Mode")
         .description("Lagback mode used when the head is filled / the player is trapped above.")
         .defaultValue(LagBackMode.Smart)
