@@ -28,7 +28,7 @@ public class NoCrash extends Module {
         .build());
 
     public NoCrash() {
-        super(wwssAddon.CATEGORY, "NoCrash", "a module to stop moving when elytra flying.");
+        super(wwssAddon.CATEGORY, "w_NoCrash", "a module to stop moving when elytra flying.");
     }
 
     private boolean hasBlockAhead(double maxDistance) {

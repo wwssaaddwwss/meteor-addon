@@ -284,7 +284,7 @@ public class Burrow extends Module {
     private long webTimeReset;
 
     public Burrow() {
-        super(wwssAddon.CATEGORY, "burrow", "Puts an obsidian block at your feet to burrow into it, blocking melee attacks.");
+        super(wwssAddon.CATEGORY, "w_burrow", "Puts an obsidian block at your feet to burrow into it, blocking melee attacks.");
     }
 
     @Override
