@@ -831,19 +831,19 @@ public class PacketMinePlus extends Module {
 
     // ---- LeavesHack util equivalents (minimal, see class javadoc) ----
 
-    private static void sendPacket(Packet<?> packet) {
+    private void sendPacket(Packet<?> packet) {
         if (mc.getNetworkHandler() != null) mc.getNetworkHandler().sendPacket(packet);
     }
 
     /** InventoryUtil.switchToSlot with GlobalSetting ClientSwitch=true. */
-    private static void switchToSlot(int slot) {
+    private void switchToSlot(int slot) {
         if (mc.player == null || slot < 0 || slot > 8) return;
         mc.player.getInventory().setSelectedSlot(slot);
         sendPacket(new UpdateSelectedSlotC2SPacket(slot));
     }
 
     /** EntityUtil.attackSwingHand with MainHand + Packet swing defaults. */
-    private static void attackSwingHand() {
+    private void attackSwingHand() {
         sendPacket(new HandSwingC2SPacket(Hand.MAIN_HAND));
     }
 
