@@ -1,4 +1,4 @@
-name: Build
+name: dev_build
 on:
   push:
   workflow_dispatch:
