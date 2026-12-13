@@ -23,7 +23,7 @@ made by wwssaaddwwss
   <tr>
     <td>w_Burrow</td>
     <td>Puts an obsidian block at your feet to burrow into it, blocking melee attacks.（卡黑曜石，把自己封進腳下的黑曜石方塊裡擋近戰攻擊）</td>
-    <td>NyaNRC4/AlienClient1.21.11</td>
+    <td>NyaNRC4/AlienClient1.21.11, TheLiuwentao/Mio-26.2（Detect Mining / Air Place / Head Fill Ender Chest）</td>
   </tr>
   <tr>
     <td>w_PacketMine+</td>
@@ -34,11 +34,6 @@ made by wwssaaddwwss
     <td>w_CevBreaker</td>
     <td>Places obsidian and a crystal above the target, mines the obsidian and detonates the crystal.（自動炸頭，在敵人頭上放黑曜石與水晶，挖掉黑曜石後引爆）</td>
     <td>NyaNRC4/AlienClient1.21.11</td>
-  </tr>
-  <tr>
-    <td>w_burrow2</td>
-    <td>Places blocks inside your hitbox so you keep your position.（把方塊放進自身碰撞箱內保持位置，卡黑曜石）</td>
-    <td>TheLiuwentao/Mio-26.2</td>
   </tr>
 </table>
 

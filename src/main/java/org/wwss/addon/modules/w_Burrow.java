@@ -52,8 +52,10 @@ import org.wwss.addon.wwssAddon;
  *       {@link BlockUtils#place} rotation, with a fixed 0.3 corner offset.</li>
  *   <li>Alien's {@code BlockUtil} / {@code InventoryUtil} -&gt; Meteor's
  *       {@link BlockUtils} / {@link InvUtils}.</li>
- *   <li>Alien's {@code Blink} pause and mining detection ({@code DetectMining})
- *       have no Meteor equivalent in this addon and were dropped.</li>
+ *   <li>Alien's {@code Blink} pause was dropped. Mining detection
+ *       ({@code Detect Mining}), {@code Air Place} and the head-fill ender
+ *       chest option were merged in from w_burrow2 (TheLiuwentao/Mio-26.2),
+ *       which shared the same Alien-derived logic.</li>
  *   <li>The lagback switch in the original was on the enum ordinal; here it
  *       switches on the enum value itself, with the same packet sequences.</li>
  * </ul>
@@ -145,10 +147,23 @@ public class w_Burrow extends Module {
         .defaultValue(false)
         .build());
 
+    private final Setting<Boolean> detectMining = sgGeneral.add(new BoolSetting.Builder()
+        .name("Detect Mining")
+        .description("Do not place at positions w_PacketMine+ is currently mining.（不在 w_PacketMine+ 正在挖的位置放置）")
+        .defaultValue(false)
+        .build());
+
     private final Setting<Boolean> headFill = sgGeneral.add(new BoolSetting.Builder()
         .name("Head Fill")
         .description("Also place a block at head height when trapped above.（卡在上方時也在頭部高度放方塊）")
         .defaultValue(false)
+        .build());
+
+    private final Setting<Boolean> headFillEnderChest = sgGeneral.add(new BoolSetting.Builder()
+        .name("Head Fill Ender Chest")
+        .description("Use ender chests for the head fill placement.（頭部填充改用終界箱）")
+        .defaultValue(false)
+        .visible(headFill::get)
         .build());
 
     private final Setting<Boolean> usingPause = sgGeneral.add(new BoolSetting.Builder()
@@ -173,6 +188,12 @@ public class w_Burrow extends Module {
         .name("Packet Place")
         .description("Place through Meteor's BlockUtils (packet-based). Off uses the vanilla interaction manager.（用 Meteor 的 BlockUtils 以數據包放置，關閉則用原版互動管理器）")
         .defaultValue(true)
+        .build());
+
+    private final Setting<Boolean> airPlace = sgGeneral.add(new BoolSetting.Builder()
+        .name("Air Place")
+        .description("Allow placing without a supporting block side.（允許無支撐面放置）")
+        .defaultValue(false)
         .build());
 
     private final Setting<Boolean> sound = sgGeneral.add(new BoolSetting.Builder()
@@ -428,10 +449,15 @@ public class w_Burrow extends Module {
         }
 
         if (headFill.get() && above) {
-            placeBlock(pos5, block, shouldRotate);
-            placeBlock(pos6, block, shouldRotate);
-            placeBlock(pos7, block, shouldRotate);
-            placeBlock(pos8, block, shouldRotate);
+            FindItemResult headBlock = block;
+            if (headFillEnderChest.get()) {
+                FindItemResult chest = findItem(Items.ENDER_CHEST);
+                if (chest.found()) headBlock = chest;
+            }
+            placeBlock(pos5, headBlock, shouldRotate);
+            placeBlock(pos6, headBlock, shouldRotate);
+            placeBlock(pos7, headBlock, shouldRotate);
+            placeBlock(pos8, headBlock, shouldRotate);
         }
 
         doLagback(above ? aboveLagMode.get() : lagMode.get());
@@ -644,26 +670,31 @@ public class w_Burrow extends Module {
             mc.world.playSound(mc.player, pos, SoundEvents.BLOCK_STONE_PLACE, SoundCategory.BLOCKS, 1.0f, 0.8f);
         }
 
-        if (packetPlace.get()) {
+        Direction side = BlockUtils.getPlaceSide(pos);
+        boolean placingInAir = side == null;
+        if (placingInAir && !airPlace.get()) return;
+
+        if (packetPlace.get() && !placingInAir) {
             // checkEntities=false: the block is meant to go at the player's
             // own feet, where the player entity itself is standing.
             BlockUtils.place(pos, block, rotate, 100, true, false);
             return;
         }
 
-        Direction side = BlockUtils.getPlaceSide(pos);
-        if (side == null) return;
         if (!block.isHotbar() && !block.isOffhand()) return;
 
-        BlockPos neighbour = pos.offset(side);
-        Vec3d hit = new Vec3d(
-            pos.getX() + 0.5 + side.getOffsetX() * 0.5,
-            pos.getY() + 0.5 + side.getOffsetY() * 0.5,
-            pos.getZ() + 0.5 + side.getOffsetZ() * 0.5
-        );
+        BlockPos neighbour = placingInAir ? pos : pos.offset(side);
+        Direction hitSide = placingInAir ? Direction.DOWN : side.getOpposite();
+        Vec3d hit = placingInAir
+            ? pos.toCenterPos()
+            : new Vec3d(
+                pos.getX() + 0.5 + side.getOffsetX() * 0.5,
+                pos.getY() + 0.5 + side.getOffsetY() * 0.5,
+                pos.getZ() + 0.5 + side.getOffsetZ() * 0.5
+            );
         InvUtils.swap(block.slot(), true);
         mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND,
-            new net.minecraft.util.hit.BlockHitResult(hit, side.getOpposite(), neighbour, false));
+            new net.minecraft.util.hit.BlockHitResult(hit, hitSide, neighbour, false));
         InvUtils.swapBack();
     }
 
@@ -682,7 +713,8 @@ public class w_Burrow extends Module {
         if (noSelfPos.get() && pos.equals(mc.player.getBlockPos())) return false;
         BlockState state = mc.world.getBlockState(pos);
         if (!state.isReplaceable()) return false;
-        if (BlockUtils.getPlaceSide(pos) == null) return false;
+        if (!airPlace.get() && BlockUtils.getPlaceSide(pos) == null) return false;
+        if (detectMining.get() && (pos.equals(w_PacketMinePlus.targetPos) || pos.equals(w_PacketMinePlus.secondPos))) return false;
         return !hasEntity(pos);
     }
 
@@ -722,34 +754,27 @@ public class w_Burrow extends Module {
     }
 
     private FindItemResult findBlock() {
-        FindItemResult result = InvUtils.findInHotbar(Items.OBSIDIAN);
+        FindItemResult result = findItem(Items.CRYING_OBSIDIAN);
         if (result.found()) return result;
 
-        if (enderChest.get()) {
-            result = InvUtils.findInHotbar(Items.ENDER_CHEST);
-            if (result.found()) return result;
-        }
+        result = findItem(Items.OBSIDIAN);
+        if (result.found()) return result;
+
+        if (enderChest.get()) return findItem(Items.ENDER_CHEST);
+
+        return new FindItemResult(-1, 0);
+    }
+
+    private FindItemResult findItem(net.minecraft.item.Item item) {
+        FindItemResult result = InvUtils.findInHotbar(item);
+        if (result.found()) return result;
 
         if (!inventorySwap.get()) return new FindItemResult(-1, 0);
 
-        result = InvUtils.find(stack -> stack.isOf(Items.OBSIDIAN));
-        if (result.found()) {
-            if (result.slot() >= 9) {
-                InvUtils.move().from(result.slot()).toHotbar(mc.player.getInventory().getSelectedSlot());
-                return InvUtils.findInHotbar(Items.OBSIDIAN);
-            }
-            return result;
-        }
-
-        if (enderChest.get()) {
-            result = InvUtils.find(stack -> stack.isOf(Items.ENDER_CHEST));
-            if (result.found()) {
-                if (result.slot() >= 9) {
-                    InvUtils.move().from(result.slot()).toHotbar(mc.player.getInventory().getSelectedSlot());
-                    return InvUtils.findInHotbar(Items.ENDER_CHEST);
-                }
-                return result;
-            }
+        result = InvUtils.find(stack -> stack.isOf(item));
+        if (result.found() && result.slot() >= 9) {
+            InvUtils.move().from(result.slot()).toHotbar(mc.player.getInventory().getSelectedSlot());
+            return InvUtils.findInHotbar(item);
         }
 
         return new FindItemResult(-1, 0);
