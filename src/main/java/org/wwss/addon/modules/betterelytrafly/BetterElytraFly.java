@@ -177,14 +177,16 @@ public class BetterElytraFly extends Module {
         double step = 0.5;
 
         for (double d = step; d <= maxDistance; d += step) {
-            BlockPos target = BlockPos.ofFloored(pos.add(dir.multiply(d)));
+            Vec3d targetVec = pos.add(dir.multiply(d));
+            BlockPos target = BlockPos.ofFloored(targetVec.x, targetVec.y, targetVec.z);
             BlockState state = mc.world.getBlockState(target);
             if (!state.getCollisionShape(mc.world, target).isEmpty()) {
                 return true;
             }
         }
 
-        BlockPos endTarget = BlockPos.ofFloored(pos.add(dir.multiply(maxDistance)));
+        Vec3d endVec = pos.add(dir.multiply(maxDistance));
+        BlockPos endTarget = BlockPos.ofFloored(endVec.x, endVec.y, endVec.z);
         return !mc.world.getBlockState(endTarget).getCollisionShape(mc.world, endTarget).isEmpty();
     }
 
