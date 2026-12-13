@@ -7,11 +7,11 @@ import meteordevelopment.meteorclient.systems.hud.HudGroup;
 import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import org.slf4j.Logger;
-import org.wwss.addon.modules.Burrow;
-import org.wwss.addon.modules.CevBreaker;
-import org.wwss.addon.modules.NoCrash;
-import org.wwss.addon.modules.PacketMinePlus;
-import org.wwss.addon.modules.betterelytrafly.BetterElytraFly;
+import org.wwss.addon.modules.w_Burrow;
+import org.wwss.addon.modules.w_CevBreaker;
+import org.wwss.addon.modules.w_NoCrash;
+import org.wwss.addon.modules.w_PacketMinePlus;
+import org.wwss.addon.modules.betterelytrafly.w_BetterElytraFly;
 
 public class wwssAddon extends MeteorAddon {
     public static final Logger LOG = LogUtils.getLogger();
@@ -23,11 +23,11 @@ public class wwssAddon extends MeteorAddon {
         LOG.info("Initializing Meteor Addon Template");
 
         // Modules
-        Modules.get().add(new NoCrash());
-        Modules.get().add(new BetterElytraFly(wwssAddon.CATEGORY));
-        Modules.get().add(new Burrow());
-        Modules.get().add(new PacketMinePlus());
-        Modules.get().add(new CevBreaker());
+        Modules.get().add(new w_NoCrash());
+        Modules.get().add(new w_BetterElytraFly(wwssAddon.CATEGORY));
+        Modules.get().add(new w_Burrow());
+        Modules.get().add(new w_PacketMinePlus());
+        Modules.get().add(new w_CevBreaker());
 //
 //        // Commands
 //        Commands.add(new CommandExample());

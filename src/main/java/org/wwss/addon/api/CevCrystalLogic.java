@@ -2,10 +2,10 @@ package org.wwss.addon.api;
 
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.util.math.BlockPos;
-import org.wwss.addon.modules.CevBreaker;
+import org.wwss.addon.modules.w_CevBreaker;
 
 /**
- * Crystal logic API for {@link CevBreaker} (w_CevBreaker).
+ * Crystal logic API for {@link w_CevBreaker} (w_CevBreaker).
  *
  * <p>Every crystal-related step of the module goes through this interface:
  * checking whether a crystal can be placed, placing the obsidian base,
@@ -24,7 +24,7 @@ import org.wwss.addon.modules.CevBreaker;
  * }
  *
  * // during your addon's onInitialize()
- * CevBreaker.registerCustomCrystalLogic(new MyCrystalLogic());
+ * w_CevBreaker.registerCustomCrystalLogic(new MyCrystalLogic());
  * }</pre>
  *
  * <p>Custom implementations are called as-is: exceptions they throw are not
