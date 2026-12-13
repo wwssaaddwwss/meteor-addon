@@ -217,7 +217,7 @@ public class w_BetterElytraFly extends Module {
     }
 
     public w_BetterElytraFly(Category category) {
-        super(category, "w_better-elytra-fly", "Improves elytra flight control and can automatically replace a nearly broken elytra.From WaveXinAddon");
+        super(category, "w_better-elytra-fly", "Improves elytra flight control and can automatically replace a nearly broken elytra. From WaveXinAddon（改善鞘翅飛行控制，快壞的鞘翅會自動更換，來源 WaveXinAddon）");
     }
 
     @Override

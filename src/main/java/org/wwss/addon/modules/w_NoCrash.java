@@ -28,7 +28,7 @@ public class w_NoCrash extends Module {
         .build());
 
     public w_NoCrash() {
-        super(wwssAddon.CATEGORY, "w_NoCrash", "a module to stop moving when elytra flying.");
+        super(wwssAddon.CATEGORY, "w_NoCrash", "Stops or slows elytra flight when a block is ahead to avoid crashing.（鞘翅飛行前方有方塊時減速或停止，避免撞牆）");
     }
 
     private boolean hasBlockAhead(double maxDistance) {

@@ -12,27 +12,27 @@ made by wwssaaddwwss
   </tr>
   <tr>
     <td>w_BetterElytraFly</td>
-    <td>適用於xin服的無鞘翅飛行</td>
+    <td>Improves elytra flight control and can automatically replace a nearly broken elytra.（適用於xin服的無鞘翅飛行）</td>
     <td>WaveXinAddon</td>
   </tr>
   <tr>
     <td>w_NoCrash</td>
-    <td>手搓的，有點耗能，可以攔截到原版，但部分無法攔截</td>
+    <td>Stops or slows elytra flight when a block is ahead to avoid crashing.（手搓的，有點耗能，可以攔截到原版，但部分無法攔截）</td>
     <td>-</td>
   </tr>
   <tr>
     <td>w_Burrow</td>
-    <td>卡黑曜石，把自己封進腳下的黑曜石方塊裡擋近戰攻擊</td>
+    <td>Puts an obsidian block at your feet to burrow into it, blocking melee attacks.（卡黑曜石，把自己封進腳下的黑曜石方塊裡擋近戰攻擊）</td>
     <td>NyaNRC4/AlienClient1.21.11</td>
   </tr>
   <tr>
     <td>w_PacketMine+</td>
-    <td>數據包挖掘，雙挖、秒挖、自動切鎬</td>
+    <td>Packet mining with double break, instant mine and auto switch.（數據包挖掘，雙挖、秒挖、自動切鎬）</td>
     <td>MrBZBZ/LeavesHack</td>
   </tr>
   <tr>
     <td>w_CevBreaker</td>
-    <td>自動炸頭，在敵人頭上放黑曜石與水晶，挖掉黑曜石後引爆</td>
+    <td>Places obsidian and a crystal above the target, mines the obsidian and detonates the crystal.（自動炸頭，在敵人頭上放黑曜石與水晶，挖掉黑曜石後引爆）</td>
     <td>NyaNRC4/AlienClient1.21.11</td>
   </tr>
 </table>

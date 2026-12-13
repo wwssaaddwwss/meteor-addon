@@ -131,7 +131,7 @@ public class w_CevBreaker extends Module {
     private long lastPlaceTime;
 
     public w_CevBreaker() {
-        super(wwssAddon.CATEGORY, "w_CevBreaker", "自動炸頭：Places obsidian and a crystal above the target, mines the obsidian and detonates the crystal.");
+        super(wwssAddon.CATEGORY, "w_CevBreaker", "Places obsidian and a crystal above the target, mines the obsidian and detonates the crystal.（自動炸頭，在敵人頭上放黑曜石與水晶，挖掉黑曜石後引爆）");
     }
 
     @Override

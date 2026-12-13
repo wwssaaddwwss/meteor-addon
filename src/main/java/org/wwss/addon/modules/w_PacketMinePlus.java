@@ -110,7 +110,7 @@ public class w_PacketMinePlus extends Module {
     }
 
     public w_PacketMinePlus() {
-        super(wwssAddon.CATEGORY, "w_PacketMine+", "數據包挖掘");
+        super(wwssAddon.CATEGORY, "w_PacketMine+", "Packet mining with double break, instant mine and auto switch.（數據包挖掘，雙挖、秒挖、自動切鎬）");
         INSTANCE = this;
     }
 
