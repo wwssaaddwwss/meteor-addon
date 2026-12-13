@@ -318,7 +318,7 @@ public class w_Burrow2 extends Module {
         }
         placedPositions.clear();
         placedCount = 0;
-        rotationOrigin = mc.player.getPos();
+        rotationOrigin = new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ());
         fillTime = System.currentTimeMillis();
         webTimeReset = 0;
     }
@@ -438,7 +438,7 @@ public class w_Burrow2 extends Module {
 
         if (rotateMode.get() == RotateMode.Bypass) {
             if (above) {
-                Vec3d target = rotationOrigin.add(0.0, mc.player.getEyeHeight(), 0.0);
+                Vec3d target = rotationOrigin.add(0.0, mc.player.getEyeHeight(mc.player.getPose()), 0.0);
                 Rotations.rotate(Rotations.getYaw(target), Rotations.getPitch(target), 100, () -> {
                 });
             } else {
@@ -546,7 +546,7 @@ public class w_Burrow2 extends Module {
         placedCount++;
 
         if (normalRotate) {
-            Vec3d eyeTarget = rotationOrigin.add(0.0, mc.player.getEyeHeight(), 0.0);
+            Vec3d eyeTarget = rotationOrigin.add(0.0, mc.player.getEyeHeight(mc.player.getPose()), 0.0);
             Rotations.rotate(Rotations.getYaw(eyeTarget), Rotations.getPitch(eyeTarget), 100, () -> {
             });
         }
@@ -659,7 +659,7 @@ public class w_Burrow2 extends Module {
         BlockPos closest = null;
         double closestDistance = 10.0;
         for (BlockPos pos : positions) {
-            double distance = mc.player.getPos().squaredDistanceTo(pos.toCenterPos().add(0.0, -0.5, 0.0));
+            double distance = new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ()).squaredDistanceTo(pos.toCenterPos().add(0.0, -0.5, 0.0));
             if (closest != null && !(distance < closestDistance)) continue;
             closest = pos;
             closestDistance = distance;
@@ -774,7 +774,7 @@ public class w_Burrow2 extends Module {
     }
 
     private void moveToSmartPosition() {
-        Vec3d origin = mc.player.getPos();
+        Vec3d origin = new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ());
         double xRange = smartXz.get();
         double upRange = smartUp.get();
         double downRange = smartDown.get();
