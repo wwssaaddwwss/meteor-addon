@@ -8,6 +8,7 @@ import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import org.slf4j.Logger;
 import org.wwss.addon.modules.w_Burrow;
+import org.wwss.addon.modules.w_Burrow2;
 import org.wwss.addon.modules.w_CevBreaker;
 import org.wwss.addon.modules.w_NoCrash;
 import org.wwss.addon.modules.w_PacketMinePlus;
@@ -26,6 +27,7 @@ public class wwssAddon extends MeteorAddon {
         Modules.get().add(new w_NoCrash());
         Modules.get().add(new w_BetterElytraFly(wwssAddon.CATEGORY));
         Modules.get().add(new w_Burrow());
+        Modules.get().add(new w_Burrow2());
         Modules.get().add(new w_PacketMinePlus());
         Modules.get().add(new w_CevBreaker());
 //

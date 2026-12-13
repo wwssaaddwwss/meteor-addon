@@ -35,6 +35,11 @@ made by wwssaaddwwss
     <td>Places obsidian and a crystal above the target, mines the obsidian and detonates the crystal.（自動炸頭，在敵人頭上放黑曜石與水晶，挖掉黑曜石後引爆）</td>
     <td>NyaNRC4/AlienClient1.21.11</td>
   </tr>
+  <tr>
+    <td>w_burrow2</td>
+    <td>Places blocks inside your hitbox so you keep your position.（把方塊放進自身碰撞箱內保持位置，卡黑曜石）</td>
+    <td>TheLiuwentao/Mio-26.2</td>
+  </tr>
 </table>
 
 w_CevBreaker 的水晶邏輯可透過 API 自訂：實作 `org.wwss.addon.api.CevCrystalLogic`，用 `CevBreaker.registerCustomCrystalLogic(...)` 註冊，再把模塊的 CrystalLogic 選擇框切到 Custom；預設 Meteor 使用 Meteor 自帶 API 的實作。
