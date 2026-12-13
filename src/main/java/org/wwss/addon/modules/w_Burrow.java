@@ -85,136 +85,136 @@ public class w_Burrow extends Module {
 
     private final Setting<RotateMode> rotate = sgGeneral.add(new EnumSetting.Builder<RotateMode>()
         .name("Rotate Mode")
-        .description("How to rotate while placing. Bypass uses Meteor's rotation, Normal also faces the block, None does not rotate.")
+        .description("How to rotate while placing. Bypass uses Meteor's rotation, Normal also faces the block, None does not rotate.（放置時的轉向方式，Bypass 用 Meteor 轉向、Normal 會面向方塊、None 不轉向）")
         .defaultValue(RotateMode.Bypass)
         .build());
 
     private final Setting<LagBackMode> lagMode = sgLagback.add(new EnumSetting.Builder<LagBackMode>()
         .name("Lag Mode")
-        .description("Packet sequence sent after placing, to lag the player back into the block.")
+        .description("Packet sequence sent after placing, to lag the player back into the block.（放置後送出的數據包序列，把玩家拉回方塊內）")
         .defaultValue(LagBackMode.TrollHack)
         .build());
 
     private final Setting<LagBackMode> aboveLagMode = sgLagback.add(new EnumSetting.Builder<LagBackMode>()
         .name("Move Lag Mode")
-        .description("Lagback mode used when the head is filled / the player is trapped above.")
+        .description("Lagback mode used when the head is filled / the player is trapped above.（頭部被填或玩家卡在上方時用的拉回模式）")
         .defaultValue(LagBackMode.Smart)
         .build());
 
     private final Setting<Boolean> disable = sgGeneral.add(new BoolSetting.Builder()
         .name("Disable")
-        .description("Disable the module after burrowing.")
+        .description("Disable the module after burrowing.（卡完黑曜石後停用模塊）")
         .defaultValue(true)
         .build());
 
     private final Setting<Boolean> jumpDisable = sgGeneral.add(new BoolSetting.Builder()
         .name("Jump Disable")
-        .description("Disable the module when jumping.")
+        .description("Disable the module when jumping.（跳躍時停用模塊）")
         .defaultValue(true)
         .visible(() -> !disable.get())
         .build());
 
     private final Setting<Integer> delay = sgGeneral.add(new IntSetting.Builder()
         .name("Delay")
-        .description("Delay in milliseconds after enabling before burrowing.")
+        .description("Delay in milliseconds after enabling before burrowing.（啟用後延遲多少毫秒才卡黑曜石）")
         .defaultValue(500).min(0).max(1000).sliderMin(0).sliderMax(1000)
         .visible(() -> !disable.get())
         .build());
 
     private final Setting<Integer> webTime = sgGeneral.add(new IntSetting.Builder()
         .name("Web Time")
-        .description("Time in milliseconds to wait after leaving a cobweb before burrowing.")
+        .description("Time in milliseconds to wait after leaving a cobweb before burrowing.（離開蜘蛛網後等待多少毫秒才卡黑曜石）")
         .defaultValue(0).min(0).max(500).sliderMin(0).sliderMax(500)
         .build());
 
     private final Setting<Boolean> enderChest = sgGeneral.add(new BoolSetting.Builder()
         .name("Ender Chest")
-        .description("Use an ender chest if no obsidian is found.")
+        .description("Use an ender chest if no obsidian is found.（找不到黑曜石時改用終界箱）")
         .defaultValue(true)
         .build());
 
     private final Setting<Boolean> antiLag = sgGeneral.add(new BoolSetting.Builder()
         .name("Anti Lag")
-        .description("Only burrow if the block below the player is solid.")
+        .description("Only burrow if the block below the player is solid.（玩家下方是實心方塊時才卡黑曜石）")
         .defaultValue(false)
         .build());
 
     private final Setting<Boolean> single = sgGeneral.add(new BoolSetting.Builder()
         .name("Single Block")
-        .description("If already inside a block, just disable instead of burrowing again.")
+        .description("If already inside a block, just disable instead of burrowing again.（已在方塊內時直接停用，不再重卡）")
         .defaultValue(false)
         .build());
 
     private final Setting<Boolean> headFill = sgGeneral.add(new BoolSetting.Builder()
         .name("Head Fill")
-        .description("Also place a block at head height when trapped above.")
+        .description("Also place a block at head height when trapped above.（卡在上方時也在頭部高度放方塊）")
         .defaultValue(false)
         .build());
 
     private final Setting<Boolean> usingPause = sgGeneral.add(new BoolSetting.Builder()
         .name("Using Pause")
-        .description("Do not burrow while using an item.")
+        .description("Do not burrow while using an item.（使用物品時不卡黑曜石）")
         .defaultValue(false)
         .build());
 
     private final Setting<Boolean> down = sgGeneral.add(new BoolSetting.Builder()
         .name("Down")
-        .description("Also place blocks below the player's feet.")
+        .description("Also place blocks below the player's feet.（也在玩家腳下放方塊）")
         .defaultValue(true)
         .build());
 
     private final Setting<Boolean> noSelfPos = sgGeneral.add(new BoolSetting.Builder()
         .name("No Self Pos")
-        .description("Do not place a block exactly at the player's own block position.")
+        .description("Do not place a block exactly at the player's own block position.（不在玩家自身方塊位置放方塊）")
         .defaultValue(false)
         .build());
 
     private final Setting<Boolean> packetPlace = sgGeneral.add(new BoolSetting.Builder()
         .name("Packet Place")
-        .description("Place through Meteor's BlockUtils (packet-based). Off uses the vanilla interaction manager.")
+        .description("Place through Meteor's BlockUtils (packet-based). Off uses the vanilla interaction manager.（用 Meteor 的 BlockUtils 以數據包放置，關閉則用原版互動管理器）")
         .defaultValue(true)
         .build());
 
     private final Setting<Boolean> sound = sgGeneral.add(new BoolSetting.Builder()
         .name("Sound")
-        .description("Play a placement sound.")
+        .description("Play a placement sound.（播放放置音效）")
         .defaultValue(true)
         .build());
 
     private final Setting<Integer> blocksPer = sgGeneral.add(new IntSetting.Builder()
         .name("Blocks Per")
-        .description("Maximum blocks to place per burrow attempt.")
+        .description("Maximum blocks to place per burrow attempt.（每次卡黑曜石最多放置的方塊數）")
         .defaultValue(4).min(1).max(4).sliderMin(1).sliderMax(4)
         .build());
 
     private final Setting<Boolean> breakCrystal = sgGeneral.add(new BoolSetting.Builder()
         .name("Break Crystal")
-        .description("Attack end crystals at the placement positions before placing.")
+        .description("Attack end crystals at the placement positions before placing.（放置前先攻擊放置位置的終界水晶）")
         .defaultValue(true)
         .build());
 
     private final Setting<Boolean> wait = sgGeneral.add(new BoolSetting.Builder()
         .name("Wait")
-        .description("Wait instead of disabling when no block can be placed.")
+        .description("Wait instead of disabling when no block can be placed.（放不了方塊時等待而非停用）")
         .defaultValue(true)
         .visible(disable::get)
         .build());
 
     private final Setting<Boolean> inventorySwap = sgGeneral.add(new BoolSetting.Builder()
         .name("Inventory Swap")
-        .description("Also look for obsidian / ender chests in the main inventory, not just the hotbar.")
+        .description("Also look for obsidian / ender chests in the main inventory, not just the hotbar.（也在主背包找黑曜石或終界箱，不只快捷欄）")
         .defaultValue(true)
         .build());
 
     private final Setting<Boolean> fakeMove = sgFakeMove.add(new BoolSetting.Builder()
         .name("Fake Move")
-        .description("Move to a nearby empty position with packets when trapped above, instead of giving up.")
+        .description("Move to a nearby empty position with packets when trapped above, instead of giving up.（卡在上方時用數據包移到附近空位，不直接放棄）")
         .defaultValue(true)
         .build());
 
     private final Setting<Boolean> allowCenter = sgFakeMove.add(new BoolSetting.Builder()
         .name("Allow Center")
-        .description("Allow moving to a cardinal neighbour as a last resort in Fake Move.")
+        .description("Allow moving to a cardinal neighbour as a last resort in Fake Move.（假移動最後手段可移到正方向相鄰格）")
         .defaultValue(true)
         .visible(fakeMove::get)
         .build());
@@ -251,28 +251,28 @@ public class w_Burrow extends Module {
 
     private final Setting<Double> smartX = sgLagback.add(new DoubleSetting.Builder()
         .name("Smart XZ")
-        .description("Horizontal search radius for Smart lagback.")
+        .description("Horizontal search radius for Smart lagback.（Smart 拉回的水平搜尋半徑）")
         .defaultValue(3.0).min(0.0).max(10.0).sliderMin(0.0).sliderMax(10.0)
         .visible(() -> lagMode.get() == LagBackMode.Smart || aboveLagMode.get() == LagBackMode.Smart)
         .build());
 
     private final Setting<Double> smartUp = sgLagback.add(new DoubleSetting.Builder()
         .name("Smart Up")
-        .description("Upward search radius for Smart lagback.")
+        .description("Upward search radius for Smart lagback.（Smart 拉回的向上搜尋半徑）")
         .defaultValue(3.0).min(0.0).max(10.0).sliderMin(0.0).sliderMax(10.0)
         .visible(() -> lagMode.get() == LagBackMode.Smart || aboveLagMode.get() == LagBackMode.Smart)
         .build());
 
     private final Setting<Double> smartDown = sgLagback.add(new DoubleSetting.Builder()
         .name("Smart Down")
-        .description("Downward search radius for Smart lagback.")
+        .description("Downward search radius for Smart lagback.（Smart 拉回的向下搜尋半徑）")
         .defaultValue(3.0).min(0.0).max(10.0).sliderMin(0.0).sliderMax(10.0)
         .visible(() -> lagMode.get() == LagBackMode.Smart || aboveLagMode.get() == LagBackMode.Smart)
         .build());
 
     private final Setting<Double> smartDistance = sgLagback.add(new DoubleSetting.Builder()
         .name("Smart Distance")
-        .description("Minimum distance for a Smart lagback target.")
+        .description("Minimum distance for a Smart lagback target.（Smart 拉回目標的最小距離）")
         .defaultValue(2.0).min(0.0).max(10.0).sliderMin(0.0).sliderMax(10.0)
         .visible(() -> lagMode.get() == LagBackMode.Smart || aboveLagMode.get() == LagBackMode.Smart)
         .build());

@@ -75,55 +75,55 @@ public class w_CevBreaker extends Module {
 
     private final Setting<CrystalLogicMode> crystalLogic = sgGeneral.add(new EnumSetting.Builder<CrystalLogicMode>()
         .name("CrystalLogic")
-        .description("Crystal logic implementation. Meteor uses Meteor's own API; Custom uses the logic registered via w_CevBreaker.registerCustomCrystalLogic().")
+        .description("Crystal logic implementation. Meteor uses Meteor's own API; Custom uses the logic registered via w_CevBreaker.registerCustomCrystalLogic().（水晶邏輯實作，Meteor 用 Meteor 自帶 API、Custom 用註冊的自訂邏輯）")
         .defaultValue(CrystalLogicMode.Meteor)
         .build());
 
     private final Setting<Double> targetRange = sgGeneral.add(new DoubleSetting.Builder()
         .name("TargetRange")
-        .description("Range to search for a target.")
+        .description("Range to search for a target.（搜尋目標的範圍）")
         .defaultValue(5).min(0).max(8).sliderMin(0).sliderMax(8)
         .build());
 
     private final Setting<Double> breakRange = sgGeneral.add(new DoubleSetting.Builder()
         .name("BreakRange")
-        .description("Range to place and mine the obsidian base.")
+        .description("Range to place and mine the obsidian base.（放置與挖掘黑曜石底座的範圍）")
         .defaultValue(5).min(0).max(8).sliderMin(0).sliderMax(8)
         .build());
 
     private final Setting<Integer> delay = sgGeneral.add(new IntSetting.Builder()
         .name("Delay")
-        .description("Delay in milliseconds between placing blocks.")
+        .description("Delay in milliseconds between placing blocks.（放置方塊之間的延遲毫秒數）")
         .defaultValue(100).min(0).max(500).sliderMin(0).sliderMax(500)
         .build());
 
     private final Setting<Boolean> rotate = sgGeneral.add(new BoolSetting.Builder()
         .name("Rotate")
-        .description("Rotate towards the position while placing and detonating.")
+        .description("Rotate towards the position while placing and detonating.（放置與引爆時轉向該位置）")
         .defaultValue(true)
         .build());
 
     private final Setting<Boolean> ground = sgGeneral.add(new BoolSetting.Builder()
         .name("Ground")
-        .description("Only work while on the ground.")
+        .description("Only work while on the ground.（只在地面上時運作）")
         .defaultValue(true)
         .build());
 
     private final Setting<Boolean> inventorySwap = sgGeneral.add(new BoolSetting.Builder()
         .name("InventorySwap")
-        .description("Take obsidian and crystals from the main inventory instead of only the hotbar.")
+        .description("Take obsidian and crystals from the main inventory instead of only the hotbar.（從主背包拿黑曜石與水晶，不只快捷欄）")
         .defaultValue(true)
         .build());
 
     private final Setting<Boolean> top = sgGeneral.add(new BoolSetting.Builder()
         .name("Top")
-        .description("Place the base directly above the target's head.")
+        .description("Place the base directly above the target's head.（底座放在目標頭部正上方）")
         .defaultValue(false)
         .build());
 
     private final Setting<Boolean> bevel = sgGeneral.add(new BoolSetting.Builder()
         .name("Bevel")
-        .description("Place the base next to the target's head.")
+        .description("Place the base next to the target's head.（底座放在目標頭部旁邊）")
         .defaultValue(true)
         .build());
 

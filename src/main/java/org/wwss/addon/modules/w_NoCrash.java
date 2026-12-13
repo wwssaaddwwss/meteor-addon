@@ -20,6 +20,7 @@ public class w_NoCrash extends Module {
 
     private final Setting<Double> distance = settingsgroup.add(new DoubleSetting.Builder()
         .name("distance")
+        .description("Detection range in blocks for obstacles ahead.（偵測距離，前方障礙物的偵測範圍，單位為方塊）")
         .defaultValue(5.0)
         .min(0.0)
         .max(10.0)
