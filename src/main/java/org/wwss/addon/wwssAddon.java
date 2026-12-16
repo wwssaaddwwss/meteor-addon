@@ -11,6 +11,7 @@ import org.wwss.addon.modules.w_Burrow;
 import org.wwss.addon.modules.w_CevBreaker;
 import org.wwss.addon.modules.w_NoCrash;
 import org.wwss.addon.modules.w_PacketMinePlus;
+import org.wwss.addon.modules.w_SpearKill;
 import org.wwss.addon.modules.betterelytrafly.w_BetterElytraFly;
 
 public class wwssAddon extends MeteorAddon {
@@ -28,6 +29,7 @@ public class wwssAddon extends MeteorAddon {
         Modules.get().add(new w_Burrow());
         Modules.get().add(new w_PacketMinePlus());
         Modules.get().add(new w_CevBreaker());
+        Modules.get().add(new w_SpearKill());
 //
 //        // Commands
 //        Commands.add(new CommandExample());
