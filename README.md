@@ -48,3 +48,7 @@ made by wwssaaddwwss
 </table>
 
 w_CevBreaker 的水晶邏輯可透過 API 自訂：實作 `org.wwss.addon.api.CevCrystalLogic`，用 `CevBreaker.registerCustomCrystalLogic(...)` 註冊，再把模塊的 CrystalLogic 選擇框切到 Custom；預設 Meteor 使用 Meteor 自帶 API 的實作。
+
+## License（授權）
+
+This project is licensed under the GNU General Public License v3.0 (GPL-3.0). See the [LICENSE](LICENSE) file for details.（本專案採用 GNU 通用公共授權 v3.0，詳見 LICENSE 檔案）

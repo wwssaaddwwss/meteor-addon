@@ -4,6 +4,7 @@
   "version": "${version}",
   "name": "wwss-addon",
   "description": "6767",
+  "license": "GPL-3.0",
   "authors": [
     "wwssaaddwwss"
   ],
