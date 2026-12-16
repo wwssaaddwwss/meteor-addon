@@ -347,6 +347,10 @@ public class w_SpearKill extends Module {
         restoreNoFall();
     }
 
+    private Vec3d playerPos() {
+        return new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ());
+    }
+
     private boolean isChargingSpear() {
         if (mc.player == null || !mc.player.isUsingItem() || mc.player.hasVehicle()) return false;
         return Registries.ITEM.getId(mc.player.getActiveItem().getItem()).getPath().contains("spear");
@@ -421,11 +425,11 @@ public class w_SpearKill extends Module {
         float yaw = mc.player.getYaw();
         float pitch = mc.player.getPitch();
         Vec3d dir = flat(yaw);
-        double perPacket = mc.player.isFallFlying() ? Math.sqrt(300.0) : 10.0;
+        double perPacket = mc.player.isGliding() ? Math.sqrt(300.0) : 10.0;
         double room = clearDistance(dir.multiply(-1.0), reach(5, perPacket));
         Plan plan = returning(boost.get(), room, perPacket);
         if (plan.boost() < 1.0) return;
-        sendBurst(mc.player.getPos(), dir, yaw, pitch, plan);
+        sendBurst(playerPos(), dir, yaw, pitch, plan);
     }
 
     // --- Lunge (Trouser-Streak) ---
@@ -446,7 +450,7 @@ public class w_SpearKill extends Module {
             }
         }
 
-        Vec3d playerPos = mc.player.getPos();
+        Vec3d playerPos = playerPos();
         Vec3d targetCenter = target.getBoundingBox().getCenter();
         Vec3d dir;
 
@@ -497,7 +501,7 @@ public class w_SpearKill extends Module {
         if (mc.world == null || mc.player == null) return true;
         double clampedY = MathHelper.clamp(pos.y, mc.world.getBottomY(), mc.world.getTopYInclusive() - 1);
         if (clampedY != pos.y) return true;
-        Box box = mc.player.getBoundingBox().offset(pos.subtract(mc.player.getPos()));
+        Box box = mc.player.getBoundingBox().offset(pos.subtract(playerPos()));
         return !mc.world.isSpaceEmpty(mc.player, box);
     }
 
@@ -523,7 +527,7 @@ public class w_SpearKill extends Module {
             || (wasApproaching && !approaching && currentDistance < 8.0);
 
         if (!shouldFlush && !blinkLunge.get() && startPos != null
-            && mc.player.getPos().distanceTo(startPos) >= forceFlushDistance.get()) {
+            && playerPos().distanceTo(startPos) >= forceFlushDistance.get()) {
             flushPackets();
             startBlink();
             return;
@@ -542,7 +546,7 @@ public class w_SpearKill extends Module {
 
     private void startBlink() {
         blinking = true;
-        startPos = mc.player.getPos();
+        startPos = playerPos();
         synchronized (packets) {
             packets.clear();
         }
@@ -555,7 +559,7 @@ public class w_SpearKill extends Module {
         synchronized (packets) {
             if (packets.isEmpty()) return;
             flushing = true;
-            Vec3d currentPos = mc.player.getPos();
+            Vec3d currentPos = playerPos();
             double distance = startPos != null ? startPos.distanceTo(currentPos) : 0;
             if (distance < flushRange.get()) {
                 packets.clear();
@@ -613,7 +617,7 @@ public class w_SpearKill extends Module {
             synchronized (packets) {
                 packets.clear();
             }
-            startPos = mc.player.getPos();
+            startPos = playerPos();
             lastTargetDistance = target != null ? mc.player.distanceTo(target) : Double.MAX_VALUE;
             wasApproaching = false;
         }
