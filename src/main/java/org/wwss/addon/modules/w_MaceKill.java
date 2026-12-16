@@ -260,7 +260,7 @@ public class w_MaceKill extends Module {
         if (sendingAttacks) return;
         if (mc.player == null || mc.world == null || mc.getNetworkHandler() == null) return;
         if (!(event.packet instanceof PlayerInteractEntityC2SPacket packet)) return;
-        if (packet.getType() != PlayerInteractEntityC2SPacket.InteractType.ATTACK) return;
+        if (!isAttack(packet)) return;
         if (mc.player.getMainHandStack().getItem() != Items.MACE) return;
         // Already falling far enough for a real smash: leave the hit alone.
         if (mc.player.fallDistance > SMASH_FALL_THRESHOLD) return;
@@ -369,7 +369,7 @@ public class w_MaceKill extends Module {
         if (faceTarget.get()) rotateToTarget(target);
         // Goes through onSendPacket above, so the fake fall is applied the same way.
         mc.getNetworkHandler().sendPacket(PlayerInteractEntityC2SPacket.attack(target, mc.player.isSneaking()));
-        mc.player.resetLastAttackedTicks();
+        mc.player.resetTicksSinceLastAttack();
         strikeCooldown = autoStrikeDelay.get();
     }
 
@@ -439,6 +439,26 @@ public class w_MaceKill extends Module {
         mc.player.setYaw(yaw);
         mc.player.setHeadYaw(yaw);
         mc.player.setPitch(pitch);
+    }
+
+    /** InteractType is private in Yarn; ask the packet through its Handler instead. */
+    private static boolean isAttack(PlayerInteractEntityC2SPacket packet) {
+        boolean[] attack = {false};
+        packet.handle(new PlayerInteractEntityC2SPacket.Handler() {
+            @Override
+            public void interact(Hand hand) {
+            }
+
+            @Override
+            public void interactAt(Hand hand, Vec3d pos) {
+            }
+
+            @Override
+            public void attack() {
+                attack[0] = true;
+            }
+        });
+        return attack[0];
     }
 
     private boolean isTarget(LivingEntity entity) {
