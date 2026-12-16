@@ -223,6 +223,12 @@ public class w_SpearKill extends Module {
         .sliderRange(1.0, 10.0)
         .visible(() -> mode.get() == Mode.Blink)
         .build());
+    private final Setting<Boolean> blinkLunge = sgBlink.add(new BoolSetting.Builder()
+        .name("blink-lunge")
+        .description("Combine Blink with velocity lunging.（Blink 疊加速度突進）")
+        .defaultValue(false)
+        .visible(() -> mode.get() == Mode.Blink)
+        .build());
     private final Setting<Double> forceFlushDistance = sgBlink.add(new DoubleSetting.Builder()
         .name("force-flush-distance")
         .description("Distance to force a flush.（強制 flush 距離）")
@@ -237,12 +243,6 @@ public class w_SpearKill extends Module {
         .defaultValue(0.0)
         .min(0.0)
         .sliderRange(0.0, 10.0)
-        .visible(() -> mode.get() == Mode.Blink)
-        .build());
-    private final Setting<Boolean> blinkLunge = sgBlink.add(new BoolSetting.Builder()
-        .name("blink-lunge")
-        .description("Combine Blink with velocity lunging.（Blink 疊加速度突進）")
-        .defaultValue(false)
         .visible(() -> mode.get() == Mode.Blink)
         .build());
     private final Setting<Double> blinkLungeStrength = sgBlink.add(new DoubleSetting.Builder()
@@ -425,7 +425,7 @@ public class w_SpearKill extends Module {
         double room = clearDistance(dir.multiply(-1.0), reach(5, perPacket));
         Plan plan = returning(boost.get(), room, perPacket);
         if (plan.boost() < 1.0) return;
-        sendBurst(mc.player.getEntityPos(), dir, yaw, pitch, plan);
+        sendBurst(mc.player.getPos(), dir, yaw, pitch, plan);
     }
 
     // --- Lunge (Trouser-Streak) ---
@@ -446,7 +446,7 @@ public class w_SpearKill extends Module {
             }
         }
 
-        Vec3d playerPos = mc.player.getEntityPos();
+        Vec3d playerPos = mc.player.getPos();
         Vec3d targetCenter = target.getBoundingBox().getCenter();
         Vec3d dir;
 
@@ -497,7 +497,7 @@ public class w_SpearKill extends Module {
         if (mc.world == null || mc.player == null) return true;
         double clampedY = MathHelper.clamp(pos.y, mc.world.getBottomY(), mc.world.getTopYInclusive() - 1);
         if (clampedY != pos.y) return true;
-        Box box = mc.player.getBoundingBox().offset(pos.subtract(mc.player.getEntityPos()));
+        Box box = mc.player.getBoundingBox().offset(pos.subtract(mc.player.getPos()));
         return !mc.world.isSpaceEmpty(mc.player, box);
     }
 
@@ -523,7 +523,7 @@ public class w_SpearKill extends Module {
             || (wasApproaching && !approaching && currentDistance < 8.0);
 
         if (!shouldFlush && !blinkLunge.get() && startPos != null
-            && mc.player.getEntityPos().distanceTo(startPos) >= forceFlushDistance.get()) {
+            && mc.player.getPos().distanceTo(startPos) >= forceFlushDistance.get()) {
             flushPackets();
             startBlink();
             return;
@@ -542,7 +542,7 @@ public class w_SpearKill extends Module {
 
     private void startBlink() {
         blinking = true;
-        startPos = mc.player.getEntityPos();
+        startPos = mc.player.getPos();
         synchronized (packets) {
             packets.clear();
         }
@@ -555,7 +555,7 @@ public class w_SpearKill extends Module {
         synchronized (packets) {
             if (packets.isEmpty()) return;
             flushing = true;
-            Vec3d currentPos = mc.player.getEntityPos();
+            Vec3d currentPos = mc.player.getPos();
             double distance = startPos != null ? startPos.distanceTo(currentPos) : 0;
             if (distance < flushRange.get()) {
                 packets.clear();
@@ -613,7 +613,7 @@ public class w_SpearKill extends Module {
             synchronized (packets) {
                 packets.clear();
             }
-            startPos = mc.player.getEntityPos();
+            startPos = mc.player.getPos();
             lastTargetDistance = target != null ? mc.player.distanceTo(target) : Double.MAX_VALUE;
             wasApproaching = false;
         }
