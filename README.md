@@ -40,6 +40,11 @@ made by wwssaaddwwss
     <td>Passive spear charge helper with Lunge, Blink and Poke movement modes, only while holding right click to charge.（被動矛蓄力輔助，只在按住右鍵蓄力時生效，模塊加工移動，不模擬攻擊）</td>
     <td>etianl/Trouser-Streak, ahigherdesire/dih-client</td>
   </tr>
+  <tr>
+    <td>w_MaceKill</td>
+    <td>Passive mace smash helper that fakes a fall before your own mace hit, with totem bypass on Paper.（被動重錘砸擊輔助，揮錘前偽造下落，Paper 可破圖騰，不自動攻擊）</td>
+    <td>etianl/Trouser-Streak, ahigherdesire/dih-client</td>
+  </tr>
 </table>
 
 w_CevBreaker 的水晶邏輯可透過 API 自訂：實作 `org.wwss.addon.api.CevCrystalLogic`，用 `CevBreaker.registerCustomCrystalLogic(...)` 註冊，再把模塊的 CrystalLogic 選擇框切到 Custom；預設 Meteor 使用 Meteor 自帶 API 的實作。

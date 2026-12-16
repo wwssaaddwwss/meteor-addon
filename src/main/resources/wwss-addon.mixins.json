@@ -6,7 +6,8 @@
     "BetterElytraPlayerMixin",
     "BetterElytraClientPlayerMixin",
     "ClientWorldAccessor",
-    "SpearKillEntityMixin"
+    "SpearKillEntityMixin",
+    "PlayerInteractEntityAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
