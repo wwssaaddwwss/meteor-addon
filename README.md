@@ -42,7 +42,7 @@ made by wwssaaddwwss
   </tr>
   <tr>
     <td>w_MaceKill</td>
-    <td>Passive mace smash helper that fakes a fall before your own mace hit, with totem bypass on Paper.（被動重錘砸擊輔助，揮錘前偽造下落，Paper 可破圖騰，不自動攻擊）</td>
+    <td>Passive mace smash helper that fakes a fall before your own mace hit, with totem bypass on Paper and optional AutoStrike.（被動重錘砸擊輔助，揮錘前偽造下落，Paper 可破圖騰，可選接近自動打擊）</td>
     <td>etianl/Trouser-Streak, ahigherdesire/dih-client</td>
   </tr>
 </table>

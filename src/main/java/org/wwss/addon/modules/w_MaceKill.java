@@ -1,13 +1,16 @@
 package org.wwss.addon.modules;
 
 import meteordevelopment.meteorclient.events.packets.PacketEvent;
+import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.settings.BoolSetting;
 import meteordevelopment.meteorclient.settings.DoubleSetting;
 import meteordevelopment.meteorclient.settings.EnumSetting;
 import meteordevelopment.meteorclient.settings.IntSetting;
 import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
+import meteordevelopment.meteorclient.systems.friends.Friends;
 import meteordevelopment.meteorclient.systems.modules.Module;
+import meteordevelopment.meteorclient.utils.player.InvUtils;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -15,6 +18,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
@@ -40,8 +44,8 @@ import java.util.function.IntPredicate;
  * <p>Passive: the player swings the mace themselves; the module only
  * intercepts their own attack packet and, just before it goes out, tells
  * the server the player went up and came back down, so the hit lands as a
- * smash carrying that fall. It never attacks on its own and never swaps
- * weapons. A few rotation packets first raise the server's movement
+ * smash carrying that fall. By default it never attacks on its own and
+ * never swaps weapons (see AutoStrike below). A few rotation packets first raise the server's movement
  * allowance (100 square blocks per move packet that tick, five counted at
  * most), which caps a vanilla fake fall at 22 blocks; heights above that
  * only work on Paper/Spigot. A smash resets the attacker's fall, but one
@@ -58,7 +62,10 @@ import java.util.function.IntPredicate;
  * already-smashing check uses fall distance against the 1.5 block smash
  * threshold instead of MaceItem.canSmashAttack; Trouser's offset validity
  * cache and entity-collision scan are simplified to a hazard-block and
- * space-empty check; the Meteor move-packet tag is not set.
+ * space-empty check; the Meteor move-packet tag is not set. AutoStrike
+ * (off by default) additionally attacks targets that come in range and
+ * can swap to a hotbar mace and back, selected-slot packets only, never
+ * moving the player.
  */
 public class w_MaceKill extends Module {
     /** Square blocks of movement the server allows per move packet in one of its ticks (DIH). */
@@ -70,10 +77,12 @@ public class w_MaceKill extends Module {
     private static final double SMASH_FALL_THRESHOLD = 1.5;
 
     public enum Targets { Players, PlayersHostile, AllLiving }
+    public enum Prefer { Density, Breach, WindBurst }
 
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
     private final SettingGroup sgTargets = settings.createGroup("Targets");
     private final SettingGroup sgTotemBypass = settings.createGroup("Totem Bypass");
+    private final SettingGroup sgAutoStrike = settings.createGroup("AutoStrike");
 
     // General
     private final Setting<Integer> fallHeight = sgGeneral.add(new IntSetting.Builder()
@@ -148,6 +157,11 @@ public class w_MaceKill extends Module {
         .description("Swing normally at a blocking target; default on to avoid taking the fall after a shield block.（對舉盾目標正常揮擊；預設開，防盾擋後摔傷）")
         .defaultValue(true)
         .build());
+    private final Setting<Boolean> ignoreFriends = sgTargets.add(new BoolSetting.Builder()
+        .name("ignore-friends")
+        .description("AutoStrike does not target Meteor friends.（AutoStrike 不瞄準 Meteor 好友）")
+        .defaultValue(true)
+        .build());
 
     // Totem Bypass
     private final Setting<Boolean> bypassTotems = sgTotemBypass.add(new BoolSetting.Builder()
@@ -174,7 +188,68 @@ public class w_MaceKill extends Module {
         .visible(bypassTotems::get)
         .build());
 
+    // AutoStrike
+    private final Setting<Boolean> autoStrike = sgAutoStrike.add(new BoolSetting.Builder()
+        .name("auto-strike")
+        .description("Automatically strike targets that come in range, without moving you.（目標接近時自動打擊，不移動玩家）")
+        .defaultValue(false)
+        .build());
+    private final Setting<Double> autoStrikeRange = sgAutoStrike.add(new DoubleSetting.Builder()
+        .name("auto-strike-range")
+        .description("Range at which AutoStrike attacks.（AutoStrike 觸發距離）")
+        .defaultValue(3.0)
+        .min(0.0)
+        .sliderRange(0.0, 6.0)
+        .visible(autoStrike::get)
+        .build());
+    private final Setting<Integer> autoStrikeDelay = sgAutoStrike.add(new IntSetting.Builder()
+        .name("auto-strike-delay")
+        .description("Minimum ticks between AutoStrike hits; attack cooldown is also respected.（AutoStrike 兩次打擊的最小間隔 tick，同時尊重攻擊冷卻）")
+        .defaultValue(10)
+        .min(0)
+        .max(40)
+        .sliderRange(0, 40)
+        .visible(autoStrike::get)
+        .build());
+    private final Setting<Boolean> faceTarget = sgAutoStrike.add(new BoolSetting.Builder()
+        .name("face-target")
+        .description("Turn toward the AutoStrike target before hitting; head only, no movement.（打擊前輔助轉向，只轉頭不移動）")
+        .defaultValue(true)
+        .visible(autoStrike::get)
+        .build());
+    private final Setting<Boolean> swapToMace = sgAutoStrike.add(new BoolSetting.Builder()
+        .name("swap-to-mace")
+        .description("Swap to a mace in the hotbar before striking if not holding one; selected slot only, no movement.（未手持重錘時從快捷欄切換，只切欄位不移動）")
+        .defaultValue(true)
+        .visible(autoStrike::get)
+        .build());
+    private final Setting<Prefer> prefer = sgAutoStrike.add(new EnumSetting.Builder<Prefer>()
+        .name("prefer")
+        .description("Preferred mace enchantment when swapping.（切換重錘時優先的附魔）")
+        .defaultValue(Prefer.Density)
+        .visible(() -> autoStrike.get() && swapToMace.get())
+        .build());
+    private final Setting<Boolean> swapBack = sgAutoStrike.add(new BoolSetting.Builder()
+        .name("swap-back")
+        .description("Swap back to the previous slot after striking.（打擊後切回原欄位）")
+        .defaultValue(true)
+        .visible(() -> autoStrike.get() && swapToMace.get())
+        .build());
+    private final Setting<Integer> swapBackDelay = sgAutoStrike.add(new IntSetting.Builder()
+        .name("swap-back-delay")
+        .description("Ticks before swapping back.（切回延遲 tick）")
+        .defaultValue(2)
+        .min(0)
+        .max(20)
+        .sliderRange(0, 20)
+        .visible(() -> autoStrike.get() && swapToMace.get() && swapBack.get())
+        .build());
+
     private boolean sendingAttacks = false;
+    private int strikeCooldown = 0;
+    private int swapBackTimer = -1;
+    private int swappedFromSlot = -1;
+    private int swappedToSlot = -1;
 
     public w_MaceKill() {
         super(wwssAddon.CATEGORY, "w_MaceKill", "Passive mace smash helper: fakes a fall before your own mace hit.（被動重錘砸擊輔助，在你自己揮錘前偽造下落，不自動攻擊）");
@@ -249,6 +324,121 @@ public class w_MaceKill extends Module {
         } finally {
             sendingAttacks = false;
         }
+    }
+
+    @Override
+    public void onDeactivate() {
+        doSwapBack();
+        strikeCooldown = 0;
+    }
+
+    /**
+     * AutoStrike: attack a target that comes in range, through the same
+     * fake-fall processing as a manual swing. Never moves the player;
+     * swapping to a hotbar mace only sends selected-slot packets.
+     */
+    @EventHandler
+    private void onTick(TickEvent.Pre event) {
+        if (mc.player == null || mc.world == null) return;
+
+        if (swapBackTimer > 0) {
+            swapBackTimer--;
+            if (swapBackTimer == 0) doSwapBack();
+        }
+        if (strikeCooldown > 0) strikeCooldown--;
+
+        if (!autoStrike.get() || mc.currentScreen != null) return;
+        if (strikeCooldown > 0 || mc.player.getAttackCooldownProgress(0.0f) < 1.0f) return;
+        if (mc.player.hasVehicle() || mc.player.isGliding() || mc.player.getAbilities().flying || mc.player.isSpectator()) return;
+        if (mc.player.isUsingItem()) return;
+        if (onlyOnGround.get() && !mc.player.isOnGround()) return;
+
+        LivingEntity target = pickAutoStrikeTarget();
+        if (target == null) return;
+
+        if (mc.player.getMainHandStack().getItem() != Items.MACE) {
+            if (!swapToMace.get()) return;
+            int slot = findMaceSlot();
+            if (slot < 0) return;
+            swappedFromSlot = mc.player.getInventory().getSelectedSlot();
+            swappedToSlot = slot;
+            InvUtils.swap(slot, false);
+            swapBackTimer = swapBack.get() ? Math.max(1, swapBackDelay.get()) : -1;
+        }
+
+        if (faceTarget.get()) rotateToTarget(target);
+        // Goes through onSendPacket above, so the fake fall is applied the same way.
+        mc.getNetworkHandler().sendPacket(PlayerInteractEntityC2SPacket.attack(target, mc.player.isSneaking()));
+        mc.player.resetLastAttackedTicks();
+        strikeCooldown = autoStrikeDelay.get();
+    }
+
+    private void doSwapBack() {
+        if (swappedFromSlot < 0) return;
+        // Only swap back if the player is still on the slot we swapped to.
+        if (mc.player != null && mc.player.getInventory().getSelectedSlot() == swappedToSlot) {
+            InvUtils.swap(swappedFromSlot, false);
+        }
+        swappedFromSlot = -1;
+        swappedToSlot = -1;
+        swapBackTimer = -1;
+    }
+
+    private LivingEntity pickAutoStrikeTarget() {
+        double rangeSq = autoStrikeRange.get() * autoStrikeRange.get();
+        LivingEntity best = null;
+        double bestDistSq = Double.MAX_VALUE;
+        for (Entity entity : mc.world.getEntities()) {
+            if (!(entity instanceof LivingEntity living) || !living.isAlive() || living == mc.player) continue;
+            if (!isTarget(living)) continue;
+            if (ignoreFriends.get() && living instanceof PlayerEntity player && Friends.get().isFriend(player)) continue;
+            if (skipHurt.get() && living.hurtTime > 0) continue;
+            if (skipBlocking.get() && living.isBlocking()) continue;
+            if (living.isInvulnerable()) continue;
+            if (living instanceof PlayerEntity player && player.getAbilities().creativeMode) continue;
+            double distSq = mc.player.squaredDistanceTo(living);
+            if (distSq > rangeSq || distSq >= bestDistSq) continue;
+            best = living;
+            bestDistSq = distSq;
+        }
+        return best;
+    }
+
+    /** Best hotbar mace slot by preferred enchantment level, or -1 if the hotbar has no mace. */
+    private int findMaceSlot() {
+        String wanted = switch (prefer.get()) {
+            case Density -> "density";
+            case Breach -> "breach";
+            case WindBurst -> "wind_burst";
+        };
+        int bestSlot = -1;
+        int bestScore = -1;
+        for (int i = 0; i < 9; i++) {
+            ItemStack stack = mc.player.getInventory().getStack(i);
+            if (!stack.isOf(Items.MACE)) continue;
+            int score = 0;
+            for (var entry : stack.getEnchantments().getEnchantmentEntries()) {
+                String path = entry.getKey().getKey().map(key -> key.getValue().getPath()).orElse("");
+                if (path.equals(wanted)) score += entry.getIntValue() * 100;
+                score += entry.getIntValue();
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                bestSlot = i;
+            }
+        }
+        return bestSlot;
+    }
+
+    private void rotateToTarget(LivingEntity entity) {
+        Vec3d eyePos = mc.player.getEyePos();
+        Vec3d center = entity.getBoundingBox().getCenter();
+        Vec3d toTarget = center.subtract(eyePos).normalize();
+        float yaw = (float) (Math.toDegrees(Math.atan2(toTarget.z, toTarget.x)) - 90.0);
+        float pitch = (float) -Math.toDegrees(Math.asin(toTarget.y));
+        mc.player.setYaw(yaw);
+        mc.player.setHeadYaw(yaw);
+        mc.player.setPitch(pitch);
     }
 
     private boolean isTarget(LivingEntity entity) {
