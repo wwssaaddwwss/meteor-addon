@@ -44,7 +44,8 @@ import java.util.List;
  * DIH's SpearKill (ahigherdesire/dih-client, Poke + target selection).
  *
  * <p>Passive: the player charges the spear themselves; the module only
- * processes movement. It never sends attack packets, never swings and never
+ * processes movement, and only while the use key (right mouse button) is
+ * actually held down. It never sends attack packets, never swings and never
  * releases the charge. Spear charge damage is computed by the server from
  * the movement it sees, so the three modes fake or supply that movement:
  * Lunge = real velocity toward the target, Blink = hold movement packets
@@ -302,13 +303,13 @@ public class w_SpearKill extends Module {
     private boolean noFallToggled;
 
     public w_SpearKill() {
-        super(wwssAddon.CATEGORY, "w_SpearKill", "Passive spear charge helper: Lunge, Blink or Poke movement while you charge.（被動矛蓄力輔助，你蓄力、模塊加工移動，不模擬攻擊）");
+        super(wwssAddon.CATEGORY, "w_SpearKill", "Passive spear charge helper: Lunge, Blink or Poke movement only while holding right click to charge.（被動矛蓄力輔助，只在按住右鍵蓄力時生效，模塊加工移動，不模擬攻擊）");
         INSTANCE = this;
     }
 
     /** For the targeting-margin mixin: expand only the locked target. */
     public float getHitboxExpand(Entity entity) {
-        if (!isActive() || entity != target) return 0.0f;
+        if (!isActive() || !charging || entity != target) return 0.0f;
         return hitboxExpand.get().floatValue();
     }
 
@@ -352,7 +353,10 @@ public class w_SpearKill extends Module {
     }
 
     private boolean isChargingSpear() {
-        if (mc.player == null || !mc.player.isUsingItem() || mc.player.hasVehicle()) return false;
+        // Only while the use key (right mouse button) is actually held:
+        // releasing it stops everything even if isUsingItem lags a tick.
+        if (mc.player == null || !mc.options.useKey.isPressed()
+            || !mc.player.isUsingItem() || mc.player.hasVehicle()) return false;
         return Registries.ITEM.getId(mc.player.getActiveItem().getItem()).getPath().contains("spear");
     }
 
@@ -417,7 +421,7 @@ public class w_SpearKill extends Module {
 
     @EventHandler
     private void onTickPost(TickEvent.Post event) {
-        if (mode.get() != Mode.Poke || !charging || target == null) return;
+        if (mode.get() != Mode.Poke || !charging || !mc.options.useKey.isPressed() || target == null) return;
         if (mc.player == null || mc.world == null || mc.player.hasVehicle() || mc.player.isSpectator()) return;
         if (mc.player.getItemUseTime() < activeReadyTicks()) return;
         if (!inReach(target)) return;
@@ -802,7 +806,7 @@ public class w_SpearKill extends Module {
 
     @EventHandler
     private void onRender(Render3DEvent event) {
-        if (!renderTarget.get() || target == null || mc.world == null) return;
+        if (!renderTarget.get() || !charging || target == null || mc.world == null) return;
         SettingColor side = new SettingColor(255, 60, 60, 60);
         SettingColor line = new SettingColor(255, 60, 60, 255);
         event.renderer.box(target.getBoundingBox(), side, line, ShapeMode.Both, 0);

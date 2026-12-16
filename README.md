@@ -37,7 +37,7 @@ made by wwssaaddwwss
   </tr>
   <tr>
     <td>w_SpearKill</td>
-    <td>Passive spear charge helper with Lunge, Blink and Poke movement modes.（被動矛蓄力輔助，你蓄力、模塊加工移動，不模擬攻擊）</td>
+    <td>Passive spear charge helper with Lunge, Blink and Poke movement modes, only while holding right click to charge.（被動矛蓄力輔助，只在按住右鍵蓄力時生效，模塊加工移動，不模擬攻擊）</td>
     <td>etianl/Trouser-Streak, ahigherdesire/dih-client</td>
   </tr>
 </table>
