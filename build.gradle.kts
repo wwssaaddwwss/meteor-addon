@@ -30,6 +30,10 @@ dependencies {
 
     // Meteor
     modImplementation(libs.meteor.client)
+
+    // Tests only (src/test is never packaged into the jar)
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 java {
@@ -80,6 +84,10 @@ tasks {
         from("LICENSE") {
             rename("LICENSE", licenseName)
         }
+    }
+
+    test {
+        useJUnitPlatform()
     }
 
     withType<JavaCompile>().configureEach {
