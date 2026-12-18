@@ -23,16 +23,20 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.thrown.ExperienceBottleEntity;
+import net.minecraft.client.network.PendingUpdateManager;
 import net.minecraft.item.Items;
+import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.wwss.addon.mixin.ClientWorldAccessor;
 import org.wwss.addon.wwssAddon;
 
 /**
@@ -186,7 +190,7 @@ public class w_Burrow extends Module {
 
     private final Setting<Boolean> packetPlace = sgGeneral.add(new BoolSetting.Builder()
         .name("Packet Place")
-        .description("Legacy option, placement is always synchronous in the same tick before the lagback packet.（舊選項，放置一律在同一 tick 內同步完成，趕在拉回數據包之前）")
+        .description("Place by sending the interact packet directly, bypassing the client bounding-box check that rejects placing into your own feet.（直接送出互動數據包放置，繞過客戶端碰撞箱檢查，否則放不進自己腳下）")
         .defaultValue(true)
         .build());
 
@@ -700,16 +704,32 @@ public class w_Burrow extends Module {
                 pos.getY() + 0.5 + side.getOffsetY() * 0.5,
                 pos.getZ() + 0.5 + side.getOffsetZ() * 0.5
             );
+        BlockHitResult hitResult = new BlockHitResult(hit, hitSide, neighbour, false);
         if (block.isOffhand()) {
-            mc.interactionManager.interactBlock(mc.player, Hand.OFF_HAND,
-                new net.minecraft.util.hit.BlockHitResult(hit, hitSide, neighbour, false));
+            interact(Hand.OFF_HAND, hitResult);
         } else {
             InvUtils.swap(block.slot(), true);
-            mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND,
-                new net.minecraft.util.hit.BlockHitResult(hit, hitSide, neighbour, false));
+            interact(Hand.MAIN_HAND, hitResult);
             InvUtils.swapBack();
         }
         mc.player.swingHand(block.isOffhand() ? Hand.OFF_HAND : Hand.MAIN_HAND);
+    }
+
+    private void interact(Hand hand, BlockHitResult hitResult) {
+        if (!packetPlace.get()) {
+            mc.interactionManager.interactBlock(mc.player, hand, hitResult);
+            return;
+        }
+        // Send the interact packet directly. The jump packets only move
+        // the server-side position; the client bounding box still
+        // intersects the feet target, so interactBlock's client-side
+        // placement check rejects it and no block is ever placed. The
+        // server sees the raised position and accepts the placement.
+        if (mc.getNetworkHandler() == null || mc.world == null) return;
+        try (PendingUpdateManager pending = ((ClientWorldAccessor) mc.world).invokeGetPendingUpdateManager().incrementSequence()) {
+            mc.getNetworkHandler().sendPacket(
+                new PlayerInteractBlockC2SPacket(hand, hitResult, pending.getSequence()));
+        }
     }
 
     private void attackCrystal(BlockPos pos) {
