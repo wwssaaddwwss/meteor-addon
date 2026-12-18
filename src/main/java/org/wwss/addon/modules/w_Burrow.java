@@ -186,7 +186,7 @@ public class w_Burrow extends Module {
 
     private final Setting<Boolean> packetPlace = sgGeneral.add(new BoolSetting.Builder()
         .name("Packet Place")
-        .description("Place through Meteor's BlockUtils (packet-based). Off uses the vanilla interaction manager.（用 Meteor 的 BlockUtils 以數據包放置，關閉則用原版互動管理器）")
+        .description("Legacy option, placement is always synchronous in the same tick before the lagback packet.（舊選項，放置一律在同一 tick 內同步完成，趕在拉回數據包之前）")
         .defaultValue(true)
         .build());
 
@@ -435,6 +435,14 @@ public class w_Burrow extends Module {
         }
 
         boolean shouldRotate = rotate.get() != RotateMode.None;
+        if (shouldRotate && mc.player.networkHandler != null) {
+            // Alien snaps the server-side rotation straight down before
+            // placing. Send it synchronously: Meteor's Rotations queue
+            // would only run the placement callback next tick, after the
+            // lagback packet, which breaks the packet order burrow needs.
+            mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(
+                mc.player.getYaw(), 90.0f, false, false));
+        }
         placeBlock(playerPos, block, shouldRotate);
         placeBlock(pos1, block, shouldRotate);
         placeBlock(pos2, block, shouldRotate);
@@ -674,15 +682,15 @@ public class w_Burrow extends Module {
         boolean placingInAir = side == null;
         if (placingInAir && !airPlace.get()) return;
 
-        if (packetPlace.get() && !placingInAir) {
-            // checkEntities=false: the block is meant to go at the player's
-            // own feet, where the player entity itself is standing.
-            BlockUtils.place(pos, block, rotate, 100, true, false);
-            return;
-        }
-
         if (!block.isHotbar() && !block.isOffhand()) return;
 
+        // Place synchronously, in this tick, before the lagback packet.
+        // BlockUtils.place with rotate=true queues the interaction in
+        // Meteor's Rotations system and only runs it at the start of the
+        // next tick, so the lagback would reach the server before the
+        // block exists and the setback lands in the wrong place (eyes
+        // inside the block). Alien and Meteor's own Burrow both swap,
+        // interact and swap back inline.
         BlockPos neighbour = placingInAir ? pos : pos.offset(side);
         Direction hitSide = placingInAir ? Direction.DOWN : side.getOpposite();
         Vec3d hit = placingInAir
@@ -692,10 +700,16 @@ public class w_Burrow extends Module {
                 pos.getY() + 0.5 + side.getOffsetY() * 0.5,
                 pos.getZ() + 0.5 + side.getOffsetZ() * 0.5
             );
-        InvUtils.swap(block.slot(), true);
-        mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND,
-            new net.minecraft.util.hit.BlockHitResult(hit, hitSide, neighbour, false));
-        InvUtils.swapBack();
+        if (block.isOffhand()) {
+            mc.interactionManager.interactBlock(mc.player, Hand.OFF_HAND,
+                new net.minecraft.util.hit.BlockHitResult(hit, hitSide, neighbour, false));
+        } else {
+            InvUtils.swap(block.slot(), true);
+            mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND,
+                new net.minecraft.util.hit.BlockHitResult(hit, hitSide, neighbour, false));
+            InvUtils.swapBack();
+        }
+        mc.player.swingHand(block.isOffhand() ? Hand.OFF_HAND : Hand.MAIN_HAND);
     }
 
     private void attackCrystal(BlockPos pos) {
