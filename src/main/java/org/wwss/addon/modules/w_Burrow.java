@@ -23,9 +23,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.thrown.ExperienceBottleEntity;
-import net.minecraft.client.network.PendingUpdateManager;
 import net.minecraft.item.Items;
-import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -33,10 +31,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import org.wwss.addon.mixin.ClientWorldAccessor;
 import org.wwss.addon.wwssAddon;
 
 /**
@@ -439,14 +435,7 @@ public class w_Burrow extends Module {
         }
 
         boolean shouldRotate = rotate.get() != RotateMode.None;
-        if (shouldRotate && mc.player.networkHandler != null) {
-            // Alien snaps the server-side rotation straight down before
-            // placing. Send it synchronously: Meteor's Rotations queue
-            // would only run the placement callback next tick, after the
-            // lagback packet, which breaks the packet order burrow needs.
-            mc.player.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(
-                mc.player.getYaw(), 90.0f, false, false));
-        }
+        if (shouldRotate) BurrowPackets.sendLookDown(mc);
         placeBlock(playerPos, block, shouldRotate);
         placeBlock(pos1, block, shouldRotate);
         placeBlock(pos2, block, shouldRotate);
@@ -682,54 +671,11 @@ public class w_Burrow extends Module {
             mc.world.playSound(mc.player, pos, SoundEvents.BLOCK_STONE_PLACE, SoundCategory.BLOCKS, 1.0f, 0.8f);
         }
 
-        Direction side = BlockUtils.getPlaceSide(pos);
-        boolean placingInAir = side == null;
-        if (placingInAir && !airPlace.get()) return;
-
-        if (!block.isHotbar() && !block.isOffhand()) return;
-
-        // Place synchronously, in this tick, before the lagback packet.
-        // BlockUtils.place with rotate=true queues the interaction in
-        // Meteor's Rotations system and only runs it at the start of the
-        // next tick, so the lagback would reach the server before the
-        // block exists and the setback lands in the wrong place (eyes
-        // inside the block). Alien and Meteor's own Burrow both swap,
-        // interact and swap back inline.
-        BlockPos neighbour = placingInAir ? pos : pos.offset(side);
-        Direction hitSide = placingInAir ? Direction.DOWN : side.getOpposite();
-        Vec3d hit = placingInAir
-            ? pos.toCenterPos()
-            : new Vec3d(
-                pos.getX() + 0.5 + side.getOffsetX() * 0.5,
-                pos.getY() + 0.5 + side.getOffsetY() * 0.5,
-                pos.getZ() + 0.5 + side.getOffsetZ() * 0.5
-            );
-        BlockHitResult hitResult = new BlockHitResult(hit, hitSide, neighbour, false);
-        if (block.isOffhand()) {
-            interact(Hand.OFF_HAND, hitResult);
-        } else {
-            InvUtils.swap(block.slot(), true);
-            interact(Hand.MAIN_HAND, hitResult);
-            InvUtils.swapBack();
-        }
-        mc.player.swingHand(block.isOffhand() ? Hand.OFF_HAND : Hand.MAIN_HAND);
+        BurrowPackets.place(mc, pos, block, packetPlace.get(), airPlace.get());
     }
 
     private void interact(Hand hand, BlockHitResult hitResult) {
-        if (!packetPlace.get()) {
-            mc.interactionManager.interactBlock(mc.player, hand, hitResult);
-            return;
-        }
-        // Send the interact packet directly. The jump packets only move
-        // the server-side position; the client bounding box still
-        // intersects the feet target, so interactBlock's client-side
-        // placement check rejects it and no block is ever placed. The
-        // server sees the raised position and accepts the placement.
-        if (mc.getNetworkHandler() == null || mc.world == null) return;
-        try (PendingUpdateManager pending = ((ClientWorldAccessor) mc.world).invokeGetPendingUpdateManager().incrementSequence()) {
-            mc.getNetworkHandler().sendPacket(
-                new PlayerInteractBlockC2SPacket(hand, hitResult, pending.getSequence()));
-        }
+        BurrowPackets.interact(mc, hand, hitResult, packetPlace.get());
     }
 
     private void attackCrystal(BlockPos pos) {
@@ -788,36 +734,15 @@ public class w_Burrow extends Module {
     }
 
     private FindItemResult findBlock() {
-        FindItemResult result = findItem(Items.CRYING_OBSIDIAN);
-        if (result.found()) return result;
-
-        result = findItem(Items.OBSIDIAN);
-        if (result.found()) return result;
-
-        if (enderChest.get()) return findItem(Items.ENDER_CHEST);
-
-        return new FindItemResult(-1, 0);
+        return BurrowPackets.findBlock(mc, enderChest.get(), inventorySwap.get());
     }
 
     private FindItemResult findItem(net.minecraft.item.Item item) {
-        FindItemResult result = InvUtils.findInHotbar(item);
-        if (result.found()) return result;
-
-        if (!inventorySwap.get()) return new FindItemResult(-1, 0);
-
-        result = InvUtils.find(stack -> stack.isOf(item));
-        if (result.found() && result.slot() >= 9) {
-            InvUtils.move().from(result.slot()).toHotbar(mc.player.getInventory().getSelectedSlot());
-            return InvUtils.findInHotbar(item);
-        }
-
-        return new FindItemResult(-1, 0);
+        return BurrowPackets.findItem(mc, item, inventorySwap.get());
     }
 
     private void sendPosPacket(double x, double y, double z) {
-        if (mc.player == null || mc.player.networkHandler == null) return;
-        mc.player.networkHandler.sendPacket(
-            new PlayerMoveC2SPacket.PositionAndOnGround(x, y, z, false, false));
+        BurrowPackets.sendPos(mc, x, y, z);
     }
 
     private static BlockPos floored(double x, double y, double z) {

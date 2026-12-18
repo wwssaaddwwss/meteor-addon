@@ -26,6 +26,11 @@ made by wwssaaddwwss
     <td>NyaNRC4/AlienClient1.21.11, TheLiuwentao/Mio-26.2（Detect Mining / Air Place / Head Fill Ender Chest）</td>
   </tr>
   <tr>
+    <td>w_burrow_test</td>
+    <td>Test module for the burrow1~6 parameter presets from src/test, toggle once per attempt.（測試用模塊，burrow1~6 參數組，選好 preset 後 toggle 一次執行）</td>
+    <td>NyaNRC4/AlienClient1.21.11（同 w_Burrow，測試用）</td>
+  </tr>
+  <tr>
     <td>w_PacketMine+</td>
     <td>Packet mining with double break, instant mine and auto switch.（數據包挖掘，雙挖、秒挖、自動切鎬）</td>
     <td>MrBZBZ/LeavesHack</td>
