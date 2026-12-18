@@ -27,7 +27,7 @@ made by wwssaaddwwss
   </tr>
   <tr>
     <td>w_burrow_test</td>
-    <td>Test module for the burrow1~6 parameter presets from src/test, toggle once per attempt.（測試用模塊，burrow1~6 參數組，選好 preset 後 toggle 一次執行）</td>
+    <td>Test module for the burrow1~12 parameter presets from src/test, toggle once per attempt.（測試用模塊，burrow1~12 參數組，選好 preset 後 toggle 一次執行）</td>
     <td>NyaNRC4/AlienClient1.21.11（同 w_Burrow，測試用）</td>
   </tr>
   <tr>
