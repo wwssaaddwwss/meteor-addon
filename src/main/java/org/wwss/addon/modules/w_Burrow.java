@@ -115,8 +115,8 @@ public class w_Burrow extends Module {
 
     private final Setting<Double> fallSpeed = sgLagback.add(new DoubleSetting.Builder()
         .name("Fall Speed")
-        .description("RealJump only, experimental: after the apex placement and lagback, set client vertical velocity to -Fall Speed to drop into the block faster. 0 keeps the verified stable behavior.（僅 RealJump，實驗性：apex 放置與 lagback 後把客戶端垂直速度設為 -Fall Speed 加速落入方塊，0 為已驗證的穩定行為）")
-        .defaultValue(0.0).min(0.0).max(3.0).sliderMin(0.0).sliderMax(3.0)
+        .description("RealJump only: after the apex placement and lagback, set client vertical velocity to -Fall Speed to drop into the block faster. Default 2.5 verified stable on 2b2t.xin; 0 disables.（僅 RealJump：apex 放置與 lagback 後把客戶端垂直速度設為 -Fall Speed 加速落入方塊，預設 2.5 已在 2b2t.xin 實測穩定，0 為關閉）")
+        .defaultValue(2.5).min(0.0).max(3.0).sliderMin(0.0).sliderMax(3.0)
         .visible(() -> lagMode.get() == LagBackMode.RealJump)
         .build());
 

@@ -73,7 +73,14 @@ import org.wwss.addon.wwssAddon;
  *   <li>burrow11: center on the block first, place only the feet
  *       block, otherwise burrow1.</li>
  *   <li>burrow12: real jump, packet-place at apex, lagback y+12
- *       (Meteor style).</li>
+ *       (Meteor style). Verified stable on 2b2t.xin.</li>
+ *   <li>burrow13/14: burrow12 + fall velocity.y=-1.0 / -2.5.
+ *       Both verified stable on xin.</li>
+ *   <li>burrow16~18: burrow14 base (real jump, apex place, fall
+ *       velocity.y=-2.5) with a horizontal lagback instead of
+ *       y+12, direction relative to player yaw: burrow16 forward
+ *       12, burrow17 diagonal forward-right 8.5/8.5 (total ~12),
+ *       burrow18 forward 3. There is no burrow15.</li>
  * </ul>
  */
 public class w_BurrowTest extends Module {
@@ -91,7 +98,10 @@ public class w_BurrowTest extends Module {
         burrow11,
         burrow12,
         burrow13,
-        burrow14
+        burrow14,
+        burrow16,
+        burrow17,
+        burrow18
     }
 
     /** Pending multi-tick step for burrow7/9/10/12. */
@@ -114,7 +124,7 @@ public class w_BurrowTest extends Module {
 
     private final Setting<Preset> preset = sgGeneral.add(new EnumSetting.Builder<Preset>()
         .name("Preset")
-        .description("Parameter preset to test, one variable changed per preset against burrow1: burrow1 TrollHack y+2.34, burrow2 TrollHack y+1.9, burrow3 Glide, burrow4 intercept movement packets 3 ticks after correction, burrow5 client setPosition into the block, burrow6 Fake Move/Smart off, burrow7 placement delayed 1 tick, burrow8 Alien full sequence, burrow9 lagback delayed 1 tick, burrow10 second lagback next tick, burrow11 center + feet block only, burrow12 real jump + apex place + lagback y+12, burrow13 burrow12 + fall velocity.y=-1.0, burrow14 burrow12 + fall velocity.y=-2.5.（要測試的參數組，每組只改一個變因：burrow1 原版 Troll、burrow2 降低 lagback、burrow3 Glide、burrow4 校正後攔截移動包、burrow5 setPosition 進方塊、burrow6 關 Fake Move/Smart、burrow7 放置延遲 1 tick、burrow8 Alien 完整序列、burrow9 lagback 延遲 1 tick、burrow10 下一 tick 第二個 lagback、burrow11 置中只放腳下一顆、burrow12 真實跳躍 apex 放置 lagback y+12、burrow13 同 12 加下墜 velocity.y=-1.0、burrow14 同 12 加下墜 velocity.y=-2.5）")
+        .description("Parameter preset to test, one variable changed per preset against burrow1: burrow1 TrollHack y+2.34, burrow2 TrollHack y+1.9, burrow3 Glide, burrow4 intercept movement packets 3 ticks after correction, burrow5 client setPosition into the block, burrow6 Fake Move/Smart off, burrow7 placement delayed 1 tick, burrow8 Alien full sequence, burrow9 lagback delayed 1 tick, burrow10 second lagback next tick, burrow11 center + feet block only, burrow12 real jump + apex place + lagback y+12, burrow13 burrow12 + fall velocity.y=-1.0, burrow14 burrow12 + fall velocity.y=-2.5, burrow16 burrow14 + horizontal lagback forward 12 (y unchanged), burrow17 burrow14 + diagonal lagback forward-right 8.5/8.5, burrow18 burrow14 + horizontal lagback forward 3; no burrow15.（要測試的參數組，每組只改一個變因：burrow1 原版 Troll、burrow2 降低 lagback、burrow3 Glide、burrow4 校正後攔截移動包、burrow5 setPosition 進方塊、burrow6 關 Fake Move/Smart、burrow7 放置延遲 1 tick、burrow8 Alien 完整序列、burrow9 lagback 延遲 1 tick、burrow10 下一 tick 第二個 lagback、burrow11 置中只放腳下一顆、burrow12 真實跳躍 apex 放置 lagback y+12、burrow13 同 12 加下墜 velocity.y=-1.0、burrow14 同 12 加下墜 velocity.y=-2.5、burrow16 同 14 改橫向拉回前方 12（y 不變）、burrow17 同 14 改斜向拉回右前方 8.5/8.5、burrow18 同 14 改橫向拉回前方 3；無 burrow15）")
         .defaultValue(Preset.burrow1)
         .build());
 
@@ -140,9 +150,12 @@ public class w_BurrowTest extends Module {
     private BlockPos baseFeet;
     private FindItemResult baseBlock;
     private double apexFallVelocity;
+    private double apexLagbackX;
+    private double apexLagbackY;
+    private double apexLagbackZ;
 
     public w_BurrowTest() {
-        super(wwssAddon.CATEGORY, "w_burrow_test", "Test module for burrow1~14 parameter presets, one variable per preset, toggle once per attempt.（測試用模塊，burrow1~14 參數組，每組只改一個變因，選好 preset 後 toggle 一次執行）");
+        super(wwssAddon.CATEGORY, "w_burrow_test", "Test module for burrow1~14 and burrow16~18 parameter presets (no burrow15), one variable per preset, toggle once per attempt.（測試用模塊，burrow1~14 與 burrow16~18 參數組（無 burrow15），每組只改一個變因，選好 preset 後 toggle 一次執行）");
     }
 
     @Override
@@ -253,7 +266,7 @@ public class w_BurrowTest extends Module {
                 BurrowPackets.sendPos(mc, cx, y + TROLL_LAGBACK, cz);
                 toggle();
             }
-            case burrow12, burrow13, burrow14 -> {
+            case burrow12, burrow13, burrow14, burrow16, burrow17, burrow18 -> {
                 baseX = x;
                 baseY = y;
                 baseZ = z;
@@ -263,9 +276,40 @@ public class w_BurrowTest extends Module {
                 // apex placement + lagback.
                 apexFallVelocity = switch (preset.get()) {
                     case burrow13 -> -1.0;
-                    case burrow14 -> -2.5;
+                    case burrow14, burrow16, burrow17, burrow18 -> -2.5;
                     default -> 0.0;
                 };
+                // Lagback offset from the base position. burrow12~14
+                // pull straight up y+12; burrow16~18 pull horizontally
+                // relative to the player's yaw (forward = -sin/cos,
+                // right = forward rotated -90 degrees), y unchanged.
+                double yawRad = Math.toRadians(mc.player.getYaw());
+                double fwdX = -Math.sin(yawRad);
+                double fwdZ = Math.cos(yawRad);
+                double rightX = -fwdZ;
+                double rightZ = fwdX;
+                switch (preset.get()) {
+                    case burrow16 -> {
+                        apexLagbackX = fwdX * 12.0;
+                        apexLagbackY = 0.0;
+                        apexLagbackZ = fwdZ * 12.0;
+                    }
+                    case burrow17 -> {
+                        apexLagbackX = (fwdX + rightX) * 8.5;
+                        apexLagbackY = 0.0;
+                        apexLagbackZ = (fwdZ + rightZ) * 8.5;
+                    }
+                    case burrow18 -> {
+                        apexLagbackX = fwdX * 3.0;
+                        apexLagbackY = 0.0;
+                        apexLagbackZ = fwdZ * 3.0;
+                    }
+                    default -> {
+                        apexLagbackX = 0.0;
+                        apexLagbackY = 12.0;
+                        apexLagbackZ = 0.0;
+                    }
+                }
                 phase = Phase.WAIT_APEX;
                 phaseTicks = PHASE_TIMEOUT_TICKS;
                 mc.player.jump();
@@ -336,7 +380,7 @@ public class w_BurrowTest extends Module {
                 phase = Phase.NONE;
                 BurrowPackets.sendLookDown(mc);
                 placeTargets(baseX, baseY, baseZ, baseFeet, baseBlock, false);
-                BurrowPackets.sendPos(mc, baseX, baseY + 12.0, baseZ);
+                BurrowPackets.sendPos(mc, baseX + apexLagbackX, baseY + apexLagbackY, baseZ + apexLagbackZ);
                 if (apexFallVelocity != 0.0) {
                     mc.player.setVelocity(mc.player.getVelocity().x, apexFallVelocity, mc.player.getVelocity().z);
                 }
