@@ -22,7 +22,7 @@ made by wwssaaddwwss
   </tr>
   <tr>
     <td>w_Burrow</td>
-    <td>Puts an obsidian block at your feet to burrow into it, blocking melee attacks.（卡黑曜石，把自己封進腳下的黑曜石方塊裡擋近戰攻擊）</td>
+    <td>Puts an obsidian block at your feet to burrow into it, blocking melee attacks. Default Lag Mode is RealJump (real jump, place at apex, lagback y+12), verified stable on 2b2t.xin.（卡黑曜石，把自己封進腳下的黑曜石方塊裡擋近戰攻擊；預設 Lag Mode 為 RealJump，真實跳躍 apex 放置 lagback y+12，2b2t.xin 實測穩定）</td>
     <td>NyaNRC4/AlienClient1.21.11, TheLiuwentao/Mio-26.2（Detect Mining / Air Place / Head Fill Ender Chest）</td>
   </tr>
   <tr>

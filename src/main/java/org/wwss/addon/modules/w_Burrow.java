@@ -45,6 +45,12 @@ import org.wwss.addon.wwssAddon;
  * so the server puts the player back inside the placed block. That seals the
  * player inside the block, blocking direct melee attacks.
  *
+ * <p>The default {@code RealJump} lag mode (the w_burrow_test burrow12
+ * preset, verified stable on 2b2t.xin) instead does a real client jump,
+ * packet-places at the apex and sends a y+12 lagback; the same-tick packet
+ * burst of the other modes is accepted as a legal jump on xin and leaves
+ * the player standing on top of the block.
+ *
  * <p>Alien-only helpers could not be ported 1:1 and were replaced with
  * Meteor / vanilla equivalents:
  * <ul>
@@ -76,10 +82,13 @@ public class w_Burrow extends Module {
         Normal,
         Rotation,
         Fly,
-        Glide
+        Glide,
+        RealJump
     }
 
     private static final double CORNER_OFFSET = 0.3;
+    private static final int REAL_JUMP_TIMEOUT_TICKS = 40;
+    private static final double REAL_JUMP_APEX_HEIGHT = 1.12;
 
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
     private final SettingGroup sgLagback = settings.createGroup("Lagback");
@@ -93,8 +102,8 @@ public class w_Burrow extends Module {
 
     private final Setting<LagBackMode> lagMode = sgLagback.add(new EnumSetting.Builder<LagBackMode>()
         .name("Lag Mode")
-        .description("Packet sequence sent after placing, to lag the player back into the block.（放置後送出的數據包序列，把玩家拉回方塊內）")
-        .defaultValue(LagBackMode.TrollHack)
+        .description("How to lag the player back into the block. RealJump (default) does a real jump, places at the apex and sends a y+12 lagback, verified stable on 2b2t.xin; the other modes send a same-tick packet burst after placing.（把玩家拉回方塊內的方式，預設 RealJump 真實跳躍、apex 放置、lagback y+12，2b2t.xin 實測穩定；其他模式是放置後同 tick 送數據包序列）")
+        .defaultValue(LagBackMode.RealJump)
         .build());
 
     private final Setting<LagBackMode> aboveLagMode = sgLagback.add(new EnumSetting.Builder<LagBackMode>()
@@ -304,6 +313,17 @@ public class w_Burrow extends Module {
     private long enableTime;
     private long webTimeReset;
 
+    // RealJump state: set when the real jump starts, cleared at the
+    // apex placement or on timeout, so it can never stick.
+    private boolean realJumpPending;
+    private int realJumpTicks;
+    private double realJumpBaseX;
+    private double realJumpBaseY;
+    private double realJumpBaseZ;
+    private BlockPos realJumpFeet;
+    private final List<BlockPos> realJumpTargets = new ArrayList<>();
+    private FindItemResult realJumpBlock;
+
     public w_Burrow() {
         super(wwssAddon.CATEGORY, "w_burrow", "Puts an obsidian block at your feet to burrow into it, blocking melee attacks.（卡黑曜石，把自己封進腳下的黑曜石方塊裡擋近戰攻擊）");
     }
@@ -315,6 +335,7 @@ public class w_Burrow extends Module {
         currentPos = null;
         enableTime = System.currentTimeMillis();
         webTimeReset = 0;
+        clearRealJump();
     }
 
     @Override
@@ -322,11 +343,28 @@ public class w_Burrow extends Module {
         progress = 0;
         placePos.clear();
         currentPos = null;
+        clearRealJump();
+    }
+
+    private void clearRealJump() {
+        realJumpPending = false;
+        realJumpTicks = 0;
+        realJumpFeet = null;
+        realJumpTargets.clear();
+        realJumpBlock = null;
     }
 
     @EventHandler
     private void onTick(TickEvent.Post event) {
         if (mc.player == null || mc.world == null) return;
+
+        // A RealJump in flight takes over the tick: the player is
+        // airborne, so the on-ground gate and Jump Disable below must
+        // not interfere before the apex placement.
+        if (realJumpPending) {
+            tickRealJump();
+            return;
+        }
 
         if (usingPause.get() && mc.player.isUsingItem()) return;
 
@@ -407,6 +445,25 @@ public class w_Burrow extends Module {
             || trapped(headPos.add(1, 0, -1)) || trapped(headPos.add(-1, 0, -1))
             || trapped(headPos.add(1, 0, 1)) || trapped(headPos.add(-1, 0, 1));
 
+        if (!above && lagMode.get() == LagBackMode.RealJump) {
+            // burrow12 sequence: real jump now, packet-place at the
+            // apex, lagback y+12. Fake Move / Smart do not apply here.
+            realJumpPending = true;
+            realJumpTicks = REAL_JUMP_TIMEOUT_TICKS;
+            realJumpBaseX = mc.player.getX();
+            realJumpBaseY = mc.player.getY();
+            realJumpBaseZ = mc.player.getZ();
+            realJumpFeet = playerPos;
+            realJumpTargets.clear();
+            realJumpTargets.add(pos1);
+            realJumpTargets.add(pos2);
+            realJumpTargets.add(pos3);
+            realJumpTargets.add(pos4);
+            realJumpBlock = block;
+            mc.player.jump();
+            return;
+        }
+
         if (above) {
             if (!fakeMove.get()) {
                 if (!wait.get() && disable.get()) toggle();
@@ -466,6 +523,33 @@ public class w_Burrow extends Module {
         if (disable.get()) toggle();
     }
 
+    private void tickRealJump() {
+        if (--realJumpTicks <= 0) {
+            // Never get stuck waiting for an apex that never comes
+            // (e.g. jump blocked by a ceiling).
+            clearRealJump();
+            if (disable.get()) toggle();
+            return;
+        }
+
+        boolean atApex = mc.player.getY() >= realJumpBaseY + REAL_JUMP_APEX_HEIGHT
+            || (mc.player.getVelocity().y < 0 && mc.player.getY() > realJumpBaseY + 1.0);
+        if (!atApex) return;
+
+        boolean shouldRotate = rotate.get() != RotateMode.None;
+        if (shouldRotate) BurrowPackets.sendLookDown(mc);
+        progress = 0;
+        placePos.clear();
+        placeBlock(realJumpFeet, realJumpBlock, shouldRotate);
+        for (BlockPos pos : realJumpTargets) {
+            placeBlock(pos, realJumpBlock, shouldRotate);
+        }
+        sendPosPacket(realJumpBaseX, realJumpBaseY + 12.0, realJumpBaseZ);
+
+        clearRealJump();
+        if (disable.get()) toggle();
+    }
+
     private void doLagback(LagBackMode mode) {
         if (mc.player == null) return;
         double x = mc.player.getX();
@@ -522,6 +606,11 @@ public class w_Burrow extends Module {
                 sendPosPacket(x, y + 1.0802, z);
                 sendPosPacket(x, y + 1.1127, z);
             }
+            // RealJump normally runs its own jump/apex sequence in
+            // onTick; reaching doLagback means it was picked as the
+            // Move Lag Mode for the trapped-above path, where only the
+            // y+12 lagback packet applies.
+            case RealJump -> sendPosPacket(x, y + 12.0, z);
         }
     }
 
