@@ -22,12 +22,12 @@ made by wwssaaddwwss
   </tr>
   <tr>
     <td>w_Burrow</td>
-    <td>Puts an obsidian block at your feet to burrow into it, blocking melee attacks. Default Lag Mode is RealJump (real jump, place at apex, lagback y+12), verified stable on 2b2t.xin.（卡黑曜石，把自己封進腳下的黑曜石方塊裡擋近戰攻擊；預設 Lag Mode 為 RealJump，真實跳躍 apex 放置 lagback y+12，2b2t.xin 實測穩定）</td>
+    <td>Puts an obsidian block at your feet to burrow into it, blocking melee attacks. Default Lag Mode is RealJump (real jump, place at apex, lagback y+12), verified stable on 2b2t.xin, with Hide Jump camera lock and experimental Fall Speed.（卡黑曜石，把自己封進腳下的黑曜石方塊裡擋近戰攻擊；預設 Lag Mode 為 RealJump，真實跳躍 apex 放置 lagback y+12，2b2t.xin 實測穩定，含 Hide Jump 相機鎖定與實驗性 Fall Speed）</td>
     <td>NyaNRC4/AlienClient1.21.11, TheLiuwentao/Mio-26.2（Detect Mining / Air Place / Head Fill Ender Chest）</td>
   </tr>
   <tr>
     <td>w_burrow_test</td>
-    <td>Test module for the burrow1~12 parameter presets from src/test, toggle once per attempt.（測試用模塊，burrow1~12 參數組，選好 preset 後 toggle 一次執行）</td>
+    <td>Test module for the burrow1~14 parameter presets from src/test, toggle once per attempt.（測試用模塊，burrow1~14 參數組，選好 preset 後 toggle 一次執行）</td>
     <td>NyaNRC4/AlienClient1.21.11（同 w_Burrow，測試用）</td>
   </tr>
   <tr>

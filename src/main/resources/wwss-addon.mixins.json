@@ -7,7 +7,9 @@
     "BetterElytraClientPlayerMixin",
     "ClientWorldAccessor",
     "SpearKillEntityMixin",
-    "PlayerInteractEntityAccessor"
+    "PlayerInteractEntityAccessor",
+    "BurrowCameraMixin",
+    "BurrowGameRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

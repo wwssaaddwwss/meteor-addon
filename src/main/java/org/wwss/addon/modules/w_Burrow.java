@@ -106,6 +106,20 @@ public class w_Burrow extends Module {
         .defaultValue(LagBackMode.RealJump)
         .build());
 
+    private final Setting<Boolean> hideJump = sgLagback.add(new BoolSetting.Builder()
+        .name("Hide Jump")
+        .description("RealJump only: lock the first-person camera at the pre-jump eye height from jump start until the correction settles, and suppress view bobbing. Render only, physics and packets unchanged; third-person model movement is not hidden.（僅 RealJump：從起跳到校正完成鎖定第一人稱相機在起跳前眼睛高度並抑制視角晃動，只改渲染不改物理與數據包；第三人稱模型移動不隱藏）")
+        .defaultValue(true)
+        .visible(() -> lagMode.get() == LagBackMode.RealJump)
+        .build());
+
+    private final Setting<Double> fallSpeed = sgLagback.add(new DoubleSetting.Builder()
+        .name("Fall Speed")
+        .description("RealJump only, experimental: after the apex placement and lagback, set client vertical velocity to -Fall Speed to drop into the block faster. 0 keeps the verified stable behavior.（僅 RealJump，實驗性：apex 放置與 lagback 後把客戶端垂直速度設為 -Fall Speed 加速落入方塊，0 為已驗證的穩定行為）")
+        .defaultValue(0.0).min(0.0).max(3.0).sliderMin(0.0).sliderMax(3.0)
+        .visible(() -> lagMode.get() == LagBackMode.RealJump)
+        .build());
+
     private final Setting<LagBackMode> aboveLagMode = sgLagback.add(new EnumSetting.Builder<LagBackMode>()
         .name("Move Lag Mode")
         .description("Lagback mode used when the head is filled / the player is trapped above.（頭部被填或玩家卡在上方時用的拉回模式）")
@@ -324,6 +338,38 @@ public class w_Burrow extends Module {
     private final List<BlockPos> realJumpTargets = new ArrayList<>();
     private FindItemResult realJumpBlock;
 
+    // Hide Jump camera lock. Static because it must outlive the module
+    // auto-disabling at the apex while the server correction is still
+    // in flight; it always expires by timestamp, and the mixins only
+    // read it. Render-only: physics and packets are untouched.
+    private static final long CAMERA_LOCK_MAX_MS = 2500;
+    private static final long CAMERA_LOCK_CORRECTION_MS = 700;
+    private static final long CAMERA_LOCK_RELEASE_MS = 200;
+    private static volatile long cameraLockEndMillis;
+    private static volatile double cameraLockEyeY;
+
+    public static boolean isCameraLockActive() {
+        return System.currentTimeMillis() < cameraLockEndMillis;
+    }
+
+    /** Locked camera Y, smoothly blending back to the real Y at the end. */
+    public static double getLockedCameraY(double actualY) {
+        long remaining = cameraLockEndMillis - System.currentTimeMillis();
+        if (remaining <= 0) return actualY;
+        if (remaining >= CAMERA_LOCK_RELEASE_MS) return cameraLockEyeY;
+        double t = 1.0 - (double) remaining / CAMERA_LOCK_RELEASE_MS;
+        return cameraLockEyeY + (actualY - cameraLockEyeY) * t;
+    }
+
+    private static void lockCamera(double eyeY, long durationMs) {
+        cameraLockEyeY = eyeY;
+        cameraLockEndMillis = System.currentTimeMillis() + durationMs;
+    }
+
+    private static void releaseCameraLock() {
+        cameraLockEndMillis = 0;
+    }
+
     public w_Burrow() {
         super(wwssAddon.CATEGORY, "w_burrow", "Puts an obsidian block at your feet to burrow into it, blocking melee attacks.（卡黑曜石，把自己封進腳下的黑曜石方塊裡擋近戰攻擊）");
     }
@@ -343,6 +389,10 @@ public class w_Burrow extends Module {
         progress = 0;
         placePos.clear();
         currentPos = null;
+        // Manual disable mid-jump releases the camera at once. The
+        // auto-disable at the apex happens after clearRealJump(), so
+        // the lock survives until the correction window expires.
+        if (realJumpPending) releaseCameraLock();
         clearRealJump();
     }
 
@@ -460,6 +510,9 @@ public class w_Burrow extends Module {
             realJumpTargets.add(pos3);
             realJumpTargets.add(pos4);
             realJumpBlock = block;
+            if (hideJump.get()) {
+                lockCamera(realJumpBaseY + mc.player.getEyeHeight(), CAMERA_LOCK_MAX_MS);
+            }
             mc.player.jump();
             return;
         }
@@ -528,6 +581,7 @@ public class w_Burrow extends Module {
             // Never get stuck waiting for an apex that never comes
             // (e.g. jump blocked by a ceiling).
             clearRealJump();
+            releaseCameraLock();
             if (disable.get()) toggle();
             return;
         }
@@ -545,6 +599,16 @@ public class w_Burrow extends Module {
             placeBlock(pos, realJumpBlock, shouldRotate);
         }
         sendPosPacket(realJumpBaseX, realJumpBaseY + 12.0, realJumpBaseZ);
+
+        if (fallSpeed.get() > 0.0) {
+            Vec3d velocity = mc.player.getVelocity();
+            mc.player.setVelocity(velocity.x, -fallSpeed.get(), velocity.z);
+        }
+        if (hideJump.get() && isCameraLockActive()) {
+            // Keep the camera locked through the correction, then the
+            // release blend in getLockedCameraY takes over.
+            cameraLockEndMillis = System.currentTimeMillis() + CAMERA_LOCK_CORRECTION_MS;
+        }
 
         clearRealJump();
         if (disable.get()) toggle();
