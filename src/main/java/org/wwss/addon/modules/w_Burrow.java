@@ -511,7 +511,7 @@ public class w_Burrow extends Module {
             realJumpTargets.add(pos4);
             realJumpBlock = block;
             if (hideJump.get()) {
-                lockCamera(realJumpBaseY + mc.player.getEyeHeight(), CAMERA_LOCK_MAX_MS);
+                lockCamera(realJumpBaseY + mc.player.getStandingEyeHeight(), CAMERA_LOCK_MAX_MS);
             }
             mc.player.jump();
             return;
