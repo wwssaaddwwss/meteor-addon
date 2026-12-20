@@ -57,7 +57,7 @@ made by wwssaaddwwss
   </tr>
   <tr>
     <td>w_scaffold_test</td>
-    <td>Test module comparing scaffold1~5 scaffold implementations from other clients, stays on until toggled off: scaffold1 Alien feet-down + neighbour fallback + snap rotation + tower, scaffold2 ThunderHack Grim Full-packet rotation, scaffold3 Wurst ScaffoldWalk radius search + 4 tick delay, scaffold4 Southside Telly auto-jump airborne placement, scaffold5 LeavesHack slab-aware concept.（測試用模塊，比較 scaffold1~5 五種 scaffold 實作，開啟後持續運作：scaffold1 Alien 腳下放置＋鄰格 fallback＋snap 轉頭＋tower、scaffold2 ThunderHack Grim Full 包轉頭、scaffold3 Wurst ScaffoldWalk 半徑搜尋＋4 tick 延遲、scaffold4 Southside Telly 自動跳躍空中放置、scaffold5 LeavesHack 半磚感知概念）</td>
+    <td>Test module comparing scaffold1~5 scaffold implementations from other clients, stays on until toggled off: scaffold1 Alien feet-down + neighbour fallback + snap rotation + tower, scaffold2 ThunderHack Grim Full-packet rotation, scaffold3 Wurst ScaffoldWalk radius search + 4 tick delay, scaffold4 Southside Telly auto-jump airborne placement, scaffold5 LeavesHack slab-aware concept. scaffold1 and scaffold5 verified on 2b2t.xin 2026-12-20 and merged into w_scaffold.（測試用模塊，比較 scaffold1~5 五種 scaffold 實作，開啟後持續運作：scaffold1 Alien 腳下放置＋鄰格 fallback＋snap 轉頭＋tower、scaffold2 ThunderHack Grim Full 包轉頭、scaffold3 Wurst ScaffoldWalk 半徑搜尋＋4 tick 延遲、scaffold4 Southside Telly 自動跳躍空中放置、scaffold5 LeavesHack 半磚感知概念）</td>
     <td>NyaNRC4/AlienClient1.21.11（scaffold1）, Pan4ur/ThunderHack-Recode（scaffold2）, Wurst-Imperium/Wurst7（scaffold3）, BanCN-Re/Southside-3.0.0-ShiftRecode（scaffold4）, MrBZBZ/LeavesHack（scaffold5，概念）</td>
   </tr>
 </table>
