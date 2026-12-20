@@ -17,7 +17,7 @@ import net.minecraft.util.math.Vec3d;
 import org.wwss.addon.mixin.ClientWorldAccessor;
 
 /**
- * Shared packet helpers for w_Burrow and w_burrow_test: position packets,
+ * Shared packet helpers for w_Burrow and w_scaffold_test: position packets,
  * synchronous packet-place block placement and burrow block lookup.
  * Extracted from w_Burrow without behaviour changes.
  */

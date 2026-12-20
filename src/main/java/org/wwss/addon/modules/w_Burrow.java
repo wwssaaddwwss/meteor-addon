@@ -45,7 +45,7 @@ import org.wwss.addon.wwssAddon;
  * so the server puts the player back inside the placed block. That seals the
  * player inside the block, blocking direct melee attacks.
  *
- * <p>The default {@code RealJump} lag mode (the w_burrow_test burrow12
+ * <p>The default {@code RealJump} lag mode (the former burrow12 test
  * preset, verified stable on 2b2t.xin) instead does a real client jump,
  * packet-places at the apex and sends a y+12 lagback; the same-tick packet
  * burst of the other modes is accepted as a legal jump on xin and leaves

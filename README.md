@@ -26,11 +26,6 @@ made by wwssaaddwwss
     <td>NyaNRC4/AlienClient1.21.11, TheLiuwentao/Mio-26.2（Detect Mining / Air Place / Head Fill Ender Chest）</td>
   </tr>
   <tr>
-    <td>w_burrow_test</td>
-    <td>Test module for the burrow1~14 and burrow16~18 parameter presets (no burrow15), toggle once per attempt. burrow16~18 horizontal lagback tested on 2b2t.xin 2026-12-20: no correction triggered, player stands on top; vertical y+12 (burrow12~14) remains the working method.（測試用模塊，burrow1~14 與 burrow16~18 參數組（無 burrow15），選好 preset 後 toggle 一次執行。burrow16~18 橫向拉回 2026-12-20 在 2b2t.xin 實測不觸發 correction、人站上面；垂直 y+12（burrow12~14）仍是有效方法）</td>
-    <td>NyaNRC4/AlienClient1.21.11（同 w_Burrow，測試用）</td>
-  </tr>
-  <tr>
     <td>w_PacketMine+</td>
     <td>Packet mining with double break, instant mine and auto switch.（數據包挖掘，雙挖、秒挖、自動切鎬）</td>
     <td>MrBZBZ/LeavesHack</td>

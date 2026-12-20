@@ -30,7 +30,7 @@ import org.wwss.addon.wwssAddon;
 /**
  * w_scaffold_test: continuous test module comparing scaffold
  * implementations taken from the 1.21+ open-source client list.
- * Unlike w_burrow_test it stays on until toggled off; switching the
+ * It stays on until toggled off; switching the
  * preset while active resets the preset state.
  *
  * <ul>
