@@ -50,6 +50,11 @@ made by wwssaaddwwss
     <td>Passive mace smash helper that fakes a fall before your own mace hit, with totem bypass on Paper and optional AutoStrike.（被動重錘砸擊輔助，揮錘前偽造下落，Paper 可破圖騰，可選接近自動打擊）</td>
     <td>etianl/Trouser-Streak, ahigherdesire/dih-client</td>
   </tr>
+  <tr>
+    <td>w_scaffold_test</td>
+    <td>Test module comparing scaffold1~5 scaffold implementations from other clients, stays on until toggled off: scaffold1 Alien feet-down + neighbour fallback + snap rotation + tower, scaffold2 ThunderHack Grim Full-packet rotation, scaffold3 Wurst ScaffoldWalk radius search + 4 tick delay, scaffold4 Southside Telly auto-jump airborne placement, scaffold5 LeavesHack slab-aware concept.（測試用模塊，比較 scaffold1~5 五種 scaffold 實作，開啟後持續運作：scaffold1 Alien 腳下放置＋鄰格 fallback＋snap 轉頭＋tower、scaffold2 ThunderHack Grim Full 包轉頭、scaffold3 Wurst ScaffoldWalk 半徑搜尋＋4 tick 延遲、scaffold4 Southside Telly 自動跳躍空中放置、scaffold5 LeavesHack 半磚感知概念）</td>
+    <td>NyaNRC4/AlienClient1.21.11（scaffold1）, Pan4ur/ThunderHack-Recode（scaffold2）, Wurst-Imperium/Wurst7（scaffold3）, BanCN-Re/Southside-3.0.0-ShiftRecode（scaffold4）, MrBZBZ/LeavesHack（scaffold5，概念）</td>
+  </tr>
 </table>
 
 w_CevBreaker 的水晶邏輯可透過 API 自訂：實作 `org.wwss.addon.api.CevCrystalLogic`，用 `CevBreaker.registerCustomCrystalLogic(...)` 註冊，再把模塊的 CrystalLogic 選擇框切到 Custom；預設 Meteor 使用 Meteor 自帶 API 的實作。
