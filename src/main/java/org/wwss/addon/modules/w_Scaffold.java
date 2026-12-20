@@ -53,8 +53,12 @@ public class w_Scaffold extends Module {
         Pulldown
     }
 
+    // All functional settings live in the default General group with no
+    // visible() conditions, like w_scaffold_test Preset and w_burrow
+    // Lag Mode: Tower Mode was previously in a collapsible "Tower"
+    // group gated by visible(tower::get) and the user could not select
+    // a mode in game (2026-12-20).
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
-    private final SettingGroup sgTower = settings.createGroup("Tower");
     private final SettingGroup sgRender = settings.createGroup("Render");
 
     private final Setting<Boolean> slabAware = sgGeneral.add(new BoolSetting.Builder()
@@ -63,24 +67,28 @@ public class w_Scaffold extends Module {
         .defaultValue(true)
         .build());
 
-    private final Setting<Boolean> tower = sgTower.add(new BoolSetting.Builder()
+    private final Setting<Boolean> sneakDown = sgGeneral.add(new BoolSetting.Builder()
+        .name("Sneak Down")
+        .description("While sneaking, extend the bridge one block lower: place under the feet two cells down first, then place in front of that block. No tower while sneaking.（蹲下時橋面往下一格延伸：先在腳下第二格放方塊，再放置在它前方；蹲下時不 tower）")
+        .defaultValue(true)
+        .build());
+
+    private final Setting<Boolean> tower = sgGeneral.add(new BoolSetting.Builder()
         .name("Tower")
         .description("Tower up while holding jump standing still.（站立按住跳躍時向上搭塔）")
         .defaultValue(true)
         .build());
 
-    private final Setting<TowerMode> towerMode = sgTower.add(new EnumSetting.Builder<TowerMode>()
+    private final Setting<TowerMode> towerMode = sgGeneral.add(new EnumSetting.Builder<TowerMode>()
         .name("Tower Mode")
         .description("Normal is the Alien tower verified on 2b2t.xin (velocity.y=0.42, dip -0.28 after 1.5s). Fast (Meteor fast-tower), Motion and Pulldown (LiquidBounce) are faster-rise modes, opt-in and unverified on 2b2t.xin.（Normal 是已在 2b2t.xin 驗證的 Alien tower（velocity.y=0.42，1.5 秒後 dip -0.28）；Fast（Meteor fast-tower）、Motion 與 Pulldown（LiquidBounce）是快速上升模式，需自行開啟，尚未在 2b2t.xin 驗證）")
         .defaultValue(TowerMode.Normal)
-        .visible(tower::get)
         .build());
 
-    private final Setting<Double> towerSpeed = sgTower.add(new DoubleSetting.Builder()
+    private final Setting<Double> towerSpeed = sgGeneral.add(new DoubleSetting.Builder()
         .name("Tower Speed")
         .description("Fast mode only: constant upward velocity while towering (Meteor default 0.5).（僅 Fast 模式：搭塔時固定上升速度，Meteor 預設 0.5）")
         .defaultValue(0.5).min(0.42).max(1.0).sliderMin(0.42).sliderMax(1.0)
-        .visible(() -> tower.get() && towerMode.get() == TowerMode.Fast)
         .build());
 
     private final Setting<Boolean> render = sgRender.add(new BoolSetting.Builder()
@@ -119,6 +127,12 @@ public class w_Scaffold extends Module {
         if (mc.player.isUsingItem()) return;
 
         BlockPos feet = mc.player.getBlockPos();
+
+        if (sneakDown.get() && mc.options.sneakKey.isPressed()) {
+            tickSneakDown(feet);
+            return;
+        }
+
         boolean slabMode = slabAware.get() && isSlabMode(feet);
         int slot = slabMode ? findHotbarSlab() : -1;
         if (slot == -1) slot = findHotbarBlock();
@@ -143,6 +157,31 @@ public class w_Scaffold extends Module {
         }
 
         if (tower.get()) tickTower(placed);
+    }
+
+    /**
+     * Sneak Down: extend the bridge one block lower than usual.
+     * Place the support two cells below the feet first, then place
+     * the target in front of that support (same level, one cell
+     * lower than the normal feet-down bridge), so the target always
+     * has the support's front face to place against. If the support
+     * cannot be placed this tick the target is retried next tick
+     * once the support exists. Tower never runs while sneaking.
+     */
+    private void tickSneakDown(BlockPos feet) {
+        int slot = findHotbarBlock();
+        if (slot == -1) return;
+
+        BlockPos support = feet.down(2);
+        BlockPos target = support.offset(mc.player.getHorizontalFacing());
+        if (!mc.world.getBlockState(target).isReplaceable()) return;
+
+        if (mc.world.getBlockState(support).isReplaceable()) {
+            place(support, slot);
+        }
+        if (!mc.world.getBlockState(support).isReplaceable()) {
+            place(target, slot);
+        }
     }
 
     private boolean isSlabMode(BlockPos feet) {
