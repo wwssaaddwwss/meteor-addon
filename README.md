@@ -59,6 +59,61 @@ made by wwssaaddwwss
 
 w_CevBreaker 的水晶邏輯可透過 API 自訂：實作 `org.wwss.addon.api.CevCrystalLogic`，用 `CevBreaker.registerCustomCrystalLogic(...)` 註冊，再把模塊的 CrystalLogic 選擇框切到 Custom；預設 Meteor 使用 Meteor 自帶 API 的實作。
 
+## Meteor 翻譯（資源包介面）
+
+Meteor 模塊與設定的顯示文字（title / description）可以像原版一樣用語言檔翻譯，
+跟隨遊戲語言；切換語言或加載/卸載資源包後自動套用，未翻譯的條目保持英文。
+內建繁體中文譯文在 jar 的 `assets/wwss-addon/lang/zh_tw.json`（目前涵蓋 Combat 分類
+30 個模塊的 title 與 description），資源包放同路徑檔案即可覆寫或擴充。
+
+Key 格式（`<module-name>` / `<setting-name>` 是模塊/設定的英文 name，例如 `crystal-aura`）：
+
+- `meteor.module.<module-name>.title`
+- `meteor.module.<module-name>.description`
+- `meteor.setting.<module-name>.<setting-name>.title`
+- `meteor.setting.<module-name>.<setting-name>.description`
+
+資源包結構範例（Minecraft 1.21.11，pack_format 75）：
+
+```
+my-translation.zip
+├── pack.mcmeta
+└── assets/
+    └── wwss-addon/
+        └── lang/
+            └── zh_tw.json
+```
+
+`pack.mcmeta`：
+
+```json
+{
+  "pack": {
+    "pack_format": 75,
+    "min_format": [75, 0],
+    "max_format": [75, 0],
+    "description": "Meteor 繁體中文翻譯"
+  }
+}
+```
+
+`zh_tw.json` 範例（同 key 會覆寫內建譯文，新 key 則是擴充）：
+
+```json
+{
+  "meteor.module.crystal-aura.title": "Crystal Aura（水晶光環）",
+  "meteor.module.crystal-aura.description": "自動放置並攻擊終界水晶。",
+  "meteor.setting.crystal-aura.place.title": "Place（放置）"
+}
+```
+
+注意事項：
+
+- 譯文只改顯示文字，不動模塊/設定的 name，設定檔與指令不受影響；設定分區名（SettingGroup）目前不翻。
+- 同一模塊不同分區有同名設定時，共用同一個翻譯 key。
+- 模塊列表維持英文 title 排序，翻譯在排序後套用。
+- 其他語言同理：遊戲語言切到哪種，就讀 `lang/<語言>.json`（例如 `ja_jp.json`）。
+
 ## License（授權）
 
 This project is licensed under the GNU General Public License v3.0 (GPL-3.0). See the [LICENSE](LICENSE) file for details.（本專案採用 GNU 通用公共授權 v3.0，詳見 LICENSE 檔案）

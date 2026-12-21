@@ -16,6 +16,7 @@ import org.wwss.addon.modules.w_Scaffold;
 import org.wwss.addon.modules.w_ScaffoldTest;
 import org.wwss.addon.modules.w_SpearKill;
 import org.wwss.addon.modules.betterelytrafly.w_BetterElytraFly;
+import org.wwss.addon.translation.MeteorTranslations;
 
 public class wwssAddon extends MeteorAddon {
     public static final Logger LOG = LogUtils.getLogger();
@@ -36,6 +37,9 @@ public class wwssAddon extends MeteorAddon {
         Modules.get().add(new w_MaceKill());
         Modules.get().add(new w_Scaffold());
         Modules.get().add(new w_ScaffoldTest());
+
+        // Resource-pack driven Meteor translation (applied on resource reload)
+        MeteorTranslations.register();
 //
 //        // Commands
 //        Commands.add(new CommandExample());

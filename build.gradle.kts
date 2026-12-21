@@ -27,6 +27,8 @@ dependencies {
     minecraft(libs.minecraft)
     mappings("net.fabricmc:yarn:${libs.versions.yarn.get()}:v2")
     modImplementation(libs.fabric.loader)
+    // Bundled inside Meteor Client at runtime; compile-time only here
+    modImplementation(libs.fabric.resource.loader)
 
     // Meteor
     modImplementation(libs.meteor.client)

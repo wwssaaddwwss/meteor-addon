@@ -9,7 +9,9 @@
     "SpearKillEntityMixin",
     "PlayerInteractEntityAccessor",
     "BurrowCameraMixin",
-    "BurrowGameRendererMixin"
+    "BurrowGameRendererMixin",
+    "ModuleTitleAccessor",
+    "SettingTitleAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

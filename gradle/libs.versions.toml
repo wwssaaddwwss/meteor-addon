@@ -6,6 +6,8 @@ jdk = "21"
 minecraft = "1.21.11"
 yarn = "1.21.11+build.4"
 fabric-loader = "0.19.2"
+# Matches the fabric-resource-loader-v1 bundled inside Meteor Client 1.21.11
+fabric-resource-loader = "1.0.10+78c8b4663e"
 
 # Loom (https://github.com/FabricMC/fabric-loom)
 loom = "1.14.10"
@@ -20,6 +22,7 @@ meteor = "1.21.11-SNAPSHOT"
 minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft" }
 yarn = { module = "net.fabricmc:yarn", version.ref = "yarn" }
 fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-loader" }
+fabric-resource-loader = { module = "net.fabricmc.fabric-api:fabric-resource-loader-v1", version.ref = "fabric-resource-loader" }
 
 # Meteor client
 meteor-client = { module = "meteordevelopment:meteor-client", version.ref = "meteor" }
