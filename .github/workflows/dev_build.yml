@@ -29,11 +29,21 @@ jobs:
         run: ./gradlew build
 
       - name: Release
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, '--release')
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && contains(github.event.head_commit.message, '--release')
         uses: softprops/action-gh-release@v3
         with:
           tag_name: snapshot
           name: Dev Build
+          prerelease: true
+          files: |
+            ./build/libs/*.jar
+
+      - name: Test Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/test' && contains(github.event.head_commit.message, '--test-release')
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: test
+          name: Test Build
           prerelease: true
           files: |
             ./build/libs/*.jar
