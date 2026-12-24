@@ -124,3 +124,5 @@ my-translation.zip
 This project is licensed under the GNU General Public License v3.0 (GPL-3.0). See the [LICENSE](LICENSE) file for details.（本專案採用 GNU 通用公共授權 v3.0，詳見 LICENSE 檔案）
 
 The built jar also declares `GPL-3.0` in its `fabric.mod.json` license field.（建置出的 jar 也會在 fabric.mod.json 的 license 欄位標示 GPL-3.0）
+
+<!-- test build: selffill preset -->
