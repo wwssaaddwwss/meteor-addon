@@ -1,13 +1,20 @@
 package org.wwss.addon.modules;
 
 import meteordevelopment.meteorclient.events.world.TickEvent;
+import meteordevelopment.meteorclient.settings.BoolSetting;
 import meteordevelopment.meteorclient.settings.EnumSetting;
 import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.player.FindItemResult;
+import meteordevelopment.meteorclient.utils.player.InvUtils;
+import meteordevelopment.meteorclient.utils.world.BlockUtils;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.item.Items;
+import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.wwss.addon.wwssAddon;
@@ -42,6 +49,19 @@ import org.wwss.addon.wwssAddon;
  *       top; any correction behaviour differs from micro1).</li>
  * </ul>
  *
+ * <p>The selffill preset instead recreates the GGBOY SelfFill
+ * design (static deobfuscation of GGBOY 0.3.5, design reference
+ * only, no code copied): a single-tick fake-jump burrow with
+ * JumpMode Packet/None/Bypass/Normal, a Burrow toggle separating
+ * placing from embedding, ObsidianOnly, StrictDirection and
+ * Rotate, hotbar-only blocks and chat feedback on failure. Its
+ * lagback offsets are Alien-family values (y+1.9, Bypass y+2.34)
+ * inferred as plausible constants, NOT recovered GGBOY values;
+ * the Bypass sequence (Full packets carrying rotation) is likewise
+ * an inference from the constant pool. Expected to fail on
+ * 2b2t.xin like the earlier fake-jump presets burrow1~6, which is
+ * the point of the comparison.
+ *
  * <p>Stand at the block centre before enabling: the ender chest
  * collision box is inset 1/16 on every side, and the alignment
  * only adjusts y. Runs once per enable, then auto-disables; a
@@ -51,7 +71,16 @@ public class w_BurrowTest extends Module {
     public enum Preset {
         micro1EnderChest,
         micro2Obsidian,
-        micro3PacketOnly
+        micro3PacketOnly,
+        selffill
+    }
+
+    /** GGBOY SelfFill JumpMode, recreated for comparison. */
+    public enum JumpMode {
+        Packet,
+        None,
+        Bypass,
+        Normal
     }
 
     private static final int TIMEOUT_TICKS = 60;
@@ -70,6 +99,36 @@ public class w_BurrowTest extends Module {
         .defaultValue(Preset.micro1EnderChest)
         .build());
 
+    private final Setting<JumpMode> jumpMode = sgGeneral.add(new EnumSetting.Builder<JumpMode>()
+        .name("Jump Mode")
+        .description("SelfFill preset only: fake-jump mode. Packet sends position packets up then a lagback packet, None places without jumping, Bypass uses Full packets carrying rotation with a larger lagback (inferred sequence), Normal moves the client position up with setPosition.（僅 selffill preset：假跳模式。Packet 送位置封包上移後再送 lagback 拉回封包、None 不跳直接放、Bypass 用帶旋轉的 Full 封包加較大 lagback（推斷序列）、Normal 用 setPosition 移動客戶端位置）")
+        .defaultValue(JumpMode.Packet)
+        .build());
+
+    private final Setting<Boolean> burrow = sgGeneral.add(new BoolSetting.Builder()
+        .name("Burrow")
+        .description("SelfFill preset only: teleports you inside of the block that was placed; off places the block only.（僅 selffill preset：把你傳送進放下的方塊裡；關閉時只放方塊不埋）")
+        .defaultValue(true)
+        .build());
+
+    private final Setting<Boolean> obsidianOnly = sgGeneral.add(new BoolSetting.Builder()
+        .name("Obsidian Only")
+        .description("SelfFill preset only: only places using obsidian; off also allows crying obsidian and ender chest fallback.（僅 selffill preset：只用黑曜石放置；關閉時允許哭泣黑曜石與終界箱備援）")
+        .defaultValue(false)
+        .build());
+
+    private final Setting<Boolean> strictDirection = sgGeneral.add(new BoolSetting.Builder()
+        .name("Strict Direction")
+        .description("SelfFill preset only: only places using directions that face you.（僅 selffill preset：只用面向自己的放置面）")
+        .defaultValue(false)
+        .build());
+
+    private final Setting<Boolean> rotate = sgGeneral.add(new BoolSetting.Builder()
+        .name("Rotate")
+        .description("SelfFill preset only: rotate when placing (look-down packet before placing).（僅 selffill preset：放置時旋轉，先送低頭封包）")
+        .defaultValue(true)
+        .build());
+
     private enum Phase { START, JUMPING, FALLING, DONE }
 
     private Phase phase = Phase.DONE;
@@ -83,7 +142,7 @@ public class w_BurrowTest extends Module {
 
     public w_BurrowTest() {
         super(wwssAddon.CATEGORY, "w_burrow_test",
-            "Test presets for VoxelAlign micro-embedding burrow: precise y alignment into an ender chest top (1e-7 VoxelShape tolerance), runs once then auto-disables.（測試用：VoxelAlign 微嵌入 burrow preset，精確 y 對齊沉入終界箱頂面，執行一次後自動關閉）");
+            "Test presets for burrow variants, runs once then auto-disables: VoxelAlign micro-embedding (micro1~3) and a GGBOY SelfFill-style fake-jump burrow (selffill).（測試用 burrow preset，執行一次後自動關閉：VoxelAlign 微嵌入 micro1~3 與 GGBOY SelfFill 式假跳 burrow selffill）");
     }
 
     @Override
@@ -116,6 +175,12 @@ public class w_BurrowTest extends Module {
     }
 
     private void start() {
+        if (preset.get() == Preset.selffill) {
+            runSelfFill();
+            toggle();
+            return;
+        }
+
         if (!mc.player.isOnGround()) {
             warning("Stand on the ground at the block centre first.");
             toggle();
@@ -178,5 +243,110 @@ public class w_BurrowTest extends Module {
             BurrowPackets.sendPos(mc, baseX, targetY, baseZ);
         }
         phase = Phase.DONE;
+    }
+
+    // ---- GGBOY SelfFill recreation (design reference from static
+    // deobfuscation; lagback offsets are Alien-family inferences,
+    // not recovered GGBOY constants) ----
+
+    private static final double FAKE_JUMP_HEIGHT = 1.166;
+    private static final double LAGBACK_OFFSET = 1.9;
+    private static final double BYPASS_LAGBACK_OFFSET = 2.34;
+
+    private void runSelfFill() {
+        if (!mc.player.isOnGround()) {
+            warning("You are in the air.");
+            return;
+        }
+
+        // Hotbar only, like SelfFill: no inventory swap.
+        FindItemResult result = obsidianOnly.get()
+            ? BurrowPackets.findItem(mc, Items.OBSIDIAN, false)
+            : BurrowPackets.findBlock(mc, true, false);
+        if (!result.found()) {
+            warning("No valid blocks in hotbar.");
+            return;
+        }
+
+        double x = mc.player.getX();
+        double y = mc.player.getY();
+        double z = mc.player.getZ();
+        BlockPos pos = mc.player.getBlockPos();
+        float yaw = mc.player.getYaw();
+        float pitch = mc.player.getPitch();
+
+        switch (jumpMode.get()) {
+            case Packet -> {
+                BurrowPackets.sendPos(mc, x, y + FAKE_JUMP_HEIGHT, z);
+                placeSelfFill(pos, result);
+                if (burrow.get()) BurrowPackets.sendPos(mc, x, y + LAGBACK_OFFSET, z);
+            }
+            case None -> {
+                placeSelfFill(pos, result);
+                if (burrow.get()) BurrowPackets.sendPos(mc, x, y + LAGBACK_OFFSET, z);
+            }
+            case Bypass -> {
+                // Inferred: Full packets carrying the real rotation,
+                // larger lagback offset (Alien TrollHack value).
+                sendFull(x, y + FAKE_JUMP_HEIGHT, z, yaw, pitch);
+                placeSelfFill(pos, result);
+                if (burrow.get()) sendFull(x, y + BYPASS_LAGBACK_OFFSET, z, yaw, pitch);
+            }
+            case Normal -> {
+                // Inferred: client-side setPosition up, place, back.
+                mc.player.setPosition(x, y + FAKE_JUMP_HEIGHT, z);
+                BurrowPackets.sendPos(mc, x, y + FAKE_JUMP_HEIGHT, z);
+                placeSelfFill(pos, result);
+                mc.player.setPosition(x, y, z);
+                if (burrow.get()) BurrowPackets.sendPos(mc, x, y + LAGBACK_OFFSET, z);
+            }
+        }
+    }
+
+    private void sendFull(double x, double y, double z, float yaw, float pitch) {
+        if (mc.player.networkHandler == null) return;
+        mc.player.networkHandler.sendPacket(
+            new PlayerMoveC2SPacket.Full(x, y, z, yaw, pitch, false, false));
+    }
+
+    private void placeSelfFill(BlockPos pos, FindItemResult result) {
+        if (rotate.get()) BurrowPackets.sendLookDown(mc);
+
+        if (!strictDirection.get()) {
+            BurrowPackets.place(mc, pos, result, true, false);
+            return;
+        }
+
+        // StrictDirection: only a placement face whose normal points
+        // toward the player.
+        Direction side = BlockUtils.getPlaceSide(pos);
+        if (side == null) {
+            warning("No valid placement direction.");
+            return;
+        }
+        Vec3d hit = new Vec3d(
+            pos.getX() + 0.5 + side.getOffsetX() * 0.5,
+            pos.getY() + 0.5 + side.getOffsetY() * 0.5,
+            pos.getZ() + 0.5 + side.getOffsetZ() * 0.5);
+        Direction face = side.getOpposite();
+        Vec3d toPlayer = mc.player.getEyePos().subtract(hit);
+        double dot = face.getOffsetX() * toPlayer.x
+            + face.getOffsetY() * toPlayer.y
+            + face.getOffsetZ() * toPlayer.z;
+        if (dot <= 0) {
+            warning("No placement direction faces you.");
+            return;
+        }
+
+        BlockHitResult hitResult = new BlockHitResult(hit, face, pos.offset(side), false);
+        if (result.isOffhand()) {
+            BurrowPackets.interact(mc, Hand.OFF_HAND, hitResult, true);
+            mc.player.swingHand(Hand.OFF_HAND);
+        } else {
+            InvUtils.swap(result.slot(), true);
+            BurrowPackets.interact(mc, Hand.MAIN_HAND, hitResult, true);
+            InvUtils.swapBack();
+            mc.player.swingHand(Hand.MAIN_HAND);
+        }
     }
 }

@@ -57,8 +57,8 @@ made by wwssaaddwwss
   </tr>
   <tr>
     <td>w_burrow_test</td>
-    <td>Test module for VoxelAlign micro-embedding burrow presets, runs once then auto-disables: micro1EnderChest aligns client y to ender chest top minus 5e-8 before landing (1e-7 VoxelShape tolerance), micro2Obsidian is the full-block control, micro3PacketOnly sends only the aligned position packet. Unverified on 2b2t.xin.（測試用模塊，VoxelAlign 微嵌入 burrow preset，執行一次後自動關閉：micro1EnderChest 落地前把 y 精確對齊到終界箱頂面下 5e-8（1e-7 VoxelShape 容差）、micro2Obsidian 完整方塊對照組、micro3PacketOnly 只送對齊位置封包。2b2t.xin 未驗證）</td>
-    <td>VoxelAlign 微嵌入機制（Ryan100c，BV1YCScziEyM）</td>
+    <td>Test module for VoxelAlign micro-embedding burrow presets, runs once then auto-disables: micro1EnderChest aligns client y to ender chest top minus 5e-8 before landing (1e-7 VoxelShape tolerance), micro2Obsidian is the full-block control, micro3PacketOnly sends only the aligned position packet. selffill recreates the GGBOY SelfFill fake-jump burrow design (Jump Mode Packet/None/Bypass/Normal, Burrow toggle, Obsidian Only, Strict Direction, Rotate; lagback offsets are Alien-family inferences, not recovered GGBOY values) for comparison on 2b2t.xin, where fake-jump bursts are expected to fail like burrow1~6. Unverified on 2b2t.xin.（測試用模塊，VoxelAlign 微嵌入 burrow preset，執行一次後自動關閉：micro1EnderChest 落地前把 y 精確對齊到終界箱頂面下 5e-8（1e-7 VoxelShape 容差）、micro2Obsidian 完整方塊對照組、micro3PacketOnly 只送對齊位置封包。selffill 重現 GGBOY SelfFill 假跳 burrow 設計（Jump Mode Packet/None/Bypass/Normal、Burrow 開關、Obsidian Only、Strict Direction、Rotate；lagback 位移為 Alien 族推斷值，非 GGBOY 原值），供 2b2t.xin 對照，預期假跳 burst 如 burrow1~6 失敗。2b2t.xin 未驗證）</td>
+    <td>VoxelAlign 微嵌入機制（Ryan100c，BV1YCScziEyM）；GGBOY SelfFill 設計（靜態 deobf 參考，非複製程式碼）</td>
   </tr>
 </table>
 
