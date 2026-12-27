@@ -382,5 +382,20 @@
   "meteor.setting.w_SpearKill.boost.title": "Boost（加速）",
   "meteor.setting.w_SpearKill.boost.description": "伺服器以為的每 tick 衝刺距離。",
   "meteor.setting.w_SpearKill.render-target.title": "Render Target（渲染目標）",
-  "meteor.setting.w_SpearKill.render-target.description": "渲染目標框。"
+  "meteor.setting.w_SpearKill.render-target.description": "渲染目標框。",
+  "meteor.setting-group.w_better-elytra-fly.Speed Acceleration.title": "Speed Acceleration（速度加速）",
+  "meteor.setting-group.w_better-elytra-fly.Elytra Replace.title": "Elytra Replace（鞘翅更換）",
+  "meteor.setting-group.w_burrow.Lagback.title": "Lagback（拉回）",
+  "meteor.setting-group.w_burrow.Fake Move.title": "Fake Move（假移動）",
+  "meteor.setting-group.w_MaceKill.Targets.title": "Targets（目標）",
+  "meteor.setting-group.w_MaceKill.Totem Bypass.title": "Totem Bypass（破圖騰）",
+  "meteor.setting-group.w_MaceKill.AutoStrike.title": "AutoStrike（自動打擊）",
+  "meteor.setting-group.w_PacketMine+.AutoGlass.title": "AutoGlass（自動玻璃）",
+  "meteor.setting-group.w_PacketMine+.Render.title": "Render（渲染）",
+  "meteor.setting-group.w_scaffold.Render.title": "Render（渲染）",
+  "meteor.setting-group.w_SpearKill.Target.title": "Target（目標）",
+  "meteor.setting-group.w_SpearKill.Lunge.title": "Lunge（衝刺）",
+  "meteor.setting-group.w_SpearKill.Blink.title": "Blink（瞬移）",
+  "meteor.setting-group.w_SpearKill.Poke.title": "Poke（戳擊）",
+  "meteor.setting-group.w_SpearKill.Render.title": "Render（渲染）"
 }

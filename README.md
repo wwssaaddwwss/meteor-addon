@@ -79,6 +79,7 @@ module/setting, e.g. `crystal-aura`):
 - `meteor.module.<module-name>.description`
 - `meteor.setting.<module-name>.<setting-name>.title`
 - `meteor.setting.<module-name>.<setting-name>.description`
+- `meteor.setting-group.<module-name>.<group-name>.title`
 
 Example resource pack structure (Minecraft 1.21.11, pack_format 75):
 
@@ -118,8 +119,9 @@ key extends it):
 Notes:
 
 - Translations only change display text; module/setting names are untouched,
-  so config files and commands are unaffected. Setting group names
-  (SettingGroup) are not translated yet.
+  so config files and commands are unaffected. Setting group titles are
+  translated at display time only, since a group's name doubles as its
+  config key.
 - Settings with the same name in different groups of one module share a
   single translation key.
 - The module list stays sorted by English title; translations are applied

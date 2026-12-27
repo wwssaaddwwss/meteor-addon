@@ -73,6 +73,7 @@ Key 格式（`<module-name>` / `<setting-name>` 是模塊/設定的英文 name�
 - `meteor.module.<module-name>.description`
 - `meteor.setting.<module-name>.<setting-name>.title`
 - `meteor.setting.<module-name>.<setting-name>.description`
+- `meteor.setting-group.<module-name>.<group-name>.title`
 
 資源包結構範例（Minecraft 1.21.11，pack_format 75）：
 
@@ -110,7 +111,7 @@ my-translation.zip
 
 注意事項：
 
-- 譯文只改顯示文字，不動模塊/設定的 name，設定檔與指令不受影響；設定分區名（SettingGroup）目前不翻。
+- 譯文只改顯示文字，不動模塊/設定的 name，設定檔與指令不受影響；設定分區名（SettingGroup）只在顯示時翻譯，因為群組 name 同時是設定存檔的 key。
 - 同一模塊不同分區有同名設定時，共用同一個翻譯 key。
 - 模塊列表維持英文 title 排序，翻譯在排序後套用。
 - 其他語言同理：遊戲語言切到哪種，就讀 `lang/<語言>.json`（例如 `ja_jp.json`）。

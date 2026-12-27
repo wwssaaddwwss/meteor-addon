@@ -29,13 +29,17 @@ import java.util.Map;
  *   <li>{@code meteor.module.<module-name>.description}</li>
  *   <li>{@code meteor.setting.<module-name>.<setting-name>.title}</li>
  *   <li>{@code meteor.setting.<module-name>.<setting-name>.description}</li>
+ *   <li>{@code meteor.setting-group.<module-name>.<group-name>.title}</li>
  * </ul>
  *
  * <p>On every client resource reload (startup, language switch, resource pack
  * change) originals are restored first, then any key present in the current
  * language is applied. Entries without a translation keep the original
  * English. Module/setting {@code name} fields are never touched because they
- * are the NBT config and command keys. Setting group names are not translated.
+ * are the NBT config and command keys. SettingGroup has no title field and
+ * its {@code name} is the NBT config key too, so group titles are kept in a
+ * side map and swapped in only when the settings GUI draws the section
+ * header (see SettingGroupTitleMixin).
  *
  * <p>Note: settings with the same name in different groups of one module
  * share a translation key.
@@ -45,6 +49,14 @@ public final class MeteorTranslations extends SimpleResourceReloader<Void> {
 
     /** Original {title, description} per module/setting, captured before first apply. */
     private static final Map<Object, String[]> ORIGINALS = new IdentityHashMap<>();
+
+    /** Display title per setting group for the current language; name itself is never mutated. */
+    private static final Map<SettingGroup, String> GROUP_TITLES = new IdentityHashMap<>();
+
+    /** Translated group title for the settings GUI, or the original name when untranslated. */
+    public static String groupTitle(SettingGroup group) {
+        return GROUP_TITLES.getOrDefault(group, group.name);
+    }
 
     private MeteorTranslations() {
     }
@@ -71,6 +83,9 @@ public final class MeteorTranslations extends SimpleResourceReloader<Void> {
             accessor.wwss$setDescription(translate("meteor.module." + module.name + ".description", original[1]));
 
             for (SettingGroup group : module.settings) {
+                GROUP_TITLES.put(group,
+                    translate("meteor.setting-group." + module.name + "." + group.name + ".title", group.name));
+
                 for (Setting<?> setting : group) {
                     String[] settingOriginal = ORIGINALS.computeIfAbsent(setting,
                         s -> new String[]{setting.title, setting.description});

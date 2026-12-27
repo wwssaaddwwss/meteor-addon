@@ -11,7 +11,8 @@
     "BurrowCameraMixin",
     "BurrowGameRendererMixin",
     "ModuleTitleAccessor",
-    "SettingTitleAccessor"
+    "SettingTitleAccessor",
+    "SettingGroupTitleMixin"
   ],
   "injectors": {
     "defaultRequire": 1
