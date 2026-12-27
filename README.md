@@ -58,8 +58,12 @@ w_CevBreaker 的水晶邏輯可透過 API 自訂：實作 `org.wwss.addon.api.Ce
 
 Meteor 模塊與設定的顯示文字（title / description）可以像原版一樣用語言檔翻譯，
 跟隨遊戲語言；切換語言或加載/卸載資源包後自動套用，未翻譯的條目保持英文。
-內建繁體中文譯文在 jar 的 `assets/wwss-addon/lang/zh_tw.json`（目前涵蓋 Combat 分類
-30 個模塊的 title 與 description），資源包放同路徑檔案即可覆寫或擴充。
+內建繁體中文譯文在 jar 的 `assets/wwss-addon/lang/zh_tw.json`（涵蓋 Meteor Combat 分類
+30 個模塊的 title 與 description，以及 wwss-addon 自己的 8 個模塊與其全部設定的
+title 與 description），資源包放同路徑檔案即可覆寫或擴充。
+wwss-addon 模塊與設定的初始值（code 寫死的 title / description）為全英文，
+中文一律由 `zh_tw.json` 的翻譯 key 提供：遊戲語言切繁體中文顯示中文，
+切英文顯示純英文。
 
 Key 格式（`<module-name>` / `<setting-name>` 是模塊/設定的英文 name，例如 `crystal-aura`）：
 

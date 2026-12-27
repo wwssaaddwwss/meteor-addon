@@ -87,7 +87,7 @@ public class w_MaceKill extends Module {
     // General
     private final Setting<Integer> fallHeight = sgGeneral.add(new IntSetting.Builder()
         .name("fall-height")
-        .description("Simulated fall distance; above 22 only works on Paper/Spigot, vanilla caps at 22.（模擬下落距離，超過 22 僅 Paper/Spigot 有效，原版上限 22）")
+        .description("Simulated fall distance; above 22 only works on Paper/Spigot, vanilla caps at 22.")
         .defaultValue(22)
         .min(3)
         .max(169)
@@ -95,7 +95,7 @@ public class w_MaceKill extends Module {
         .build());
     private final Setting<Integer> minHeight = sgGeneral.add(new IntSetting.Builder()
         .name("min-height")
-        .description("Swing normally if the ceiling leaves less room than this.（淨空不足此高度時正常揮擊，不偽造下落）")
+        .description("Swing normally if the ceiling leaves less room than this.")
         .defaultValue(3)
         .min(3)
         .max(22)
@@ -103,7 +103,7 @@ public class w_MaceKill extends Module {
         .build());
     private final Setting<Integer> spamPackets = sgGeneral.add(new IntSetting.Builder()
         .name("spam-packets")
-        .description("Rotation packets sent first to raise the server movement allowance; 4 can exceed it and get the lift refused.（先送的旋轉包數，用來墊高伺服器移動額度；設 4 可能超額被拒）")
+        .description("Rotation packets sent first to raise the server movement allowance; 4 can exceed it and get the lift refused.")
         .defaultValue(3)
         .min(0)
         .max(4)
@@ -111,22 +111,22 @@ public class w_MaceKill extends Module {
         .build());
     private final Setting<Boolean> onlyOnGround = sgGeneral.add(new BoolSetting.Builder()
         .name("only-on-ground")
-        .description("Only fake the fall for hits made standing on the ground.（只在地面時偽造下落）")
+        .description("Only fake the fall for hits made standing on the ground.")
         .defaultValue(false)
         .build());
     private final Setting<Boolean> swingArm = sgGeneral.add(new BoolSetting.Builder()
         .name("swing-arm")
-        .description("Swing arm on attack.（攻擊時揮手）")
+        .description("Swing arm on attack.")
         .defaultValue(true)
         .build());
     private final Setting<Boolean> useOffset = sgGeneral.add(new BoolSetting.Builder()
         .name("use-offset")
-        .description("Offset position after the fake fall to avoid fall damage.（偽造下落後偏移位置，防摔傷）")
+        .description("Offset position after the fake fall to avoid fall damage.")
         .defaultValue(true)
         .build());
     private final Setting<Double> horizontalOffset = sgGeneral.add(new DoubleSetting.Builder()
         .name("horizontal-offset")
-        .description("Horizontal offset after the fake fall.（偽造下落後的水平偏移）")
+        .description("Horizontal offset after the fake fall.")
         .defaultValue(0.05)
         .min(0.0)
         .sliderRange(0.0, 0.99)
@@ -134,7 +134,7 @@ public class w_MaceKill extends Module {
         .build());
     private final Setting<Double> yOffset = sgGeneral.add(new DoubleSetting.Builder()
         .name("y-offset")
-        .description("Vertical offset after the fake fall.（偽造下落後的垂直偏移）")
+        .description("Vertical offset after the fake fall.")
         .defaultValue(0.01)
         .min(0.0)
         .sliderRange(0.0, 0.99)
@@ -144,34 +144,34 @@ public class w_MaceKill extends Module {
     // Targets
     private final Setting<Targets> targets = sgTargets.add(new EnumSetting.Builder<Targets>()
         .name("targets")
-        .description("Which targets get smash hits; others get a normal swing.（哪些目標吃砸擊，其他正常揮擊）")
+        .description("Which targets get smash hits; others get a normal swing.")
         .defaultValue(Targets.AllLiving)
         .build());
     private final Setting<Boolean> skipHurt = sgTargets.add(new BoolSetting.Builder()
         .name("skip-hurt")
-        .description("Swing normally at a target still recovering from a hit; a refused smash would leave you the fall.（對受傷恢復中的目標正常揮擊，避免砸擊被拒後自己吃摔傷）")
+        .description("Swing normally at a target still recovering from a hit; a refused smash would leave you the fall.")
         .defaultValue(true)
         .build());
     private final Setting<Boolean> skipBlocking = sgTargets.add(new BoolSetting.Builder()
         .name("skip-blocking")
-        .description("Swing normally at a blocking target; default on to avoid taking the fall after a shield block.（對舉盾目標正常揮擊；預設開，防盾擋後摔傷）")
+        .description("Swing normally at a blocking target; default on to avoid taking the fall after a shield block.")
         .defaultValue(true)
         .build());
     private final Setting<Boolean> ignoreFriends = sgTargets.add(new BoolSetting.Builder()
         .name("ignore-friends")
-        .description("AutoStrike does not target Meteor friends.（AutoStrike 不瞄準 Meteor 好友）")
+        .description("AutoStrike does not target Meteor friends.")
         .defaultValue(true)
         .build());
 
     // Totem Bypass
     private final Setting<Boolean> bypassTotems = sgTotemBypass.add(new BoolSetting.Builder()
         .name("bypass-totems")
-        .description("Multi-hit with increasing fall height to bypass totems, Paper only.（連打遞增下落高度破圖騰，僅 Paper 有效）")
+        .description("Multi-hit with increasing fall height to bypass totems, Paper only.")
         .defaultValue(false)
         .build());
     private final Setting<Integer> attacks = sgTotemBypass.add(new IntSetting.Builder()
         .name("attacks")
-        .description("Number of attacks.（攻擊次數）")
+        .description("Number of attacks.")
         .defaultValue(3)
         .min(0)
         .max(3)
@@ -180,7 +180,7 @@ public class w_MaceKill extends Module {
         .build());
     private final Setting<Integer> heightIncrease = sgTotemBypass.add(new IntSetting.Builder()
         .name("height-increase")
-        .description("Extra fall height per follow-up hit; each hit must deal more damage than the last to beat invulnerability frames.（每次後續攻擊增加的下落高度，每擊傷害須遞增才能穿無敵幀）")
+        .description("Extra fall height per follow-up hit; each hit must deal more damage than the last to beat invulnerability frames.")
         .defaultValue(9)
         .min(1)
         .max(100)
@@ -191,12 +191,12 @@ public class w_MaceKill extends Module {
     // AutoStrike
     private final Setting<Boolean> autoStrike = sgAutoStrike.add(new BoolSetting.Builder()
         .name("auto-strike")
-        .description("Automatically strike targets that come in range, without moving you.（目標接近時自動打擊，不移動玩家）")
+        .description("Automatically strike targets that come in range, without moving you.")
         .defaultValue(false)
         .build());
     private final Setting<Double> autoStrikeRange = sgAutoStrike.add(new DoubleSetting.Builder()
         .name("auto-strike-range")
-        .description("Range at which AutoStrike attacks.（AutoStrike 觸發距離）")
+        .description("Range at which AutoStrike attacks.")
         .defaultValue(3.0)
         .min(0.0)
         .sliderRange(0.0, 6.0)
@@ -204,7 +204,7 @@ public class w_MaceKill extends Module {
         .build());
     private final Setting<Integer> autoStrikeDelay = sgAutoStrike.add(new IntSetting.Builder()
         .name("auto-strike-delay")
-        .description("Minimum ticks between AutoStrike hits; attack cooldown is also respected.（AutoStrike 兩次打擊的最小間隔 tick，同時尊重攻擊冷卻）")
+        .description("Minimum ticks between AutoStrike hits; attack cooldown is also respected.")
         .defaultValue(10)
         .min(0)
         .max(40)
@@ -213,31 +213,31 @@ public class w_MaceKill extends Module {
         .build());
     private final Setting<Boolean> faceTarget = sgAutoStrike.add(new BoolSetting.Builder()
         .name("face-target")
-        .description("Turn toward the AutoStrike target before hitting; head only, no movement.（打擊前輔助轉向，只轉頭不移動）")
+        .description("Turn toward the AutoStrike target before hitting; head only, no movement.")
         .defaultValue(true)
         .visible(autoStrike::get)
         .build());
     private final Setting<Boolean> swapToMace = sgAutoStrike.add(new BoolSetting.Builder()
         .name("swap-to-mace")
-        .description("Swap to a mace in the hotbar before striking if not holding one; selected slot only, no movement.（未手持重錘時從快捷欄切換，只切欄位不移動）")
+        .description("Swap to a mace in the hotbar before striking if not holding one; selected slot only, no movement.")
         .defaultValue(true)
         .visible(autoStrike::get)
         .build());
     private final Setting<Prefer> prefer = sgAutoStrike.add(new EnumSetting.Builder<Prefer>()
         .name("prefer")
-        .description("Preferred mace enchantment when swapping.（切換重錘時優先的附魔）")
+        .description("Preferred mace enchantment when swapping.")
         .defaultValue(Prefer.Density)
         .visible(() -> autoStrike.get() && swapToMace.get())
         .build());
     private final Setting<Boolean> swapBack = sgAutoStrike.add(new BoolSetting.Builder()
         .name("swap-back")
-        .description("Swap back to the previous slot after striking.（打擊後切回原欄位）")
+        .description("Swap back to the previous slot after striking.")
         .defaultValue(true)
         .visible(() -> autoStrike.get() && swapToMace.get())
         .build());
     private final Setting<Integer> swapBackDelay = sgAutoStrike.add(new IntSetting.Builder()
         .name("swap-back-delay")
-        .description("Ticks before swapping back.（切回延遲 tick）")
+        .description("Ticks before swapping back.")
         .defaultValue(2)
         .min(0)
         .max(20)
@@ -252,7 +252,7 @@ public class w_MaceKill extends Module {
     private int swappedToSlot = -1;
 
     public w_MaceKill() {
-        super(wwssAddon.CATEGORY, "w_MaceKill", "Passive mace smash helper: fakes a fall before your own mace hit.（被動重錘砸擊輔助，在你自己揮錘前偽造下落，不自動攻擊）");
+        super(wwssAddon.CATEGORY, "w_MaceKill", "Passive mace smash helper: fakes a fall before your own mace hit.");
     }
 
     @EventHandler

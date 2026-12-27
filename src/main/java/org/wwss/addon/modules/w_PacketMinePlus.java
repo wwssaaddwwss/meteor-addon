@@ -110,7 +110,7 @@ public class w_PacketMinePlus extends Module {
     }
 
     public w_PacketMinePlus() {
-        super(wwssAddon.CATEGORY, "w_PacketMine+", "Packet mining with double break, instant mine and auto switch.（數據包挖掘，雙挖、秒挖、自動切鎬）");
+        super(wwssAddon.CATEGORY, "w_PacketMine+", "Packet mining with double break, instant mine and auto switch.");
         INSTANCE = this;
     }
 
@@ -120,26 +120,26 @@ public class w_PacketMinePlus extends Module {
 
     private final Setting<Boolean> usingPause = sgGeneral.add(new BoolSetting.Builder()
         .name("UsingPause")
-        .description("Pause while using an item.（使用物品時暫停）")
+        .description("Pause while using an item.")
         .defaultValue(true)
         .build()
     );
     private final Setting<Boolean> onlyMain = sgGeneral.add(new BoolSetting.Builder()
         .name("OnlyMain")
-        .description("Only check the main hand.（只檢查主手）")
+        .description("Only check the main hand.")
         .defaultValue(true)
         .visible(usingPause::get)
         .build()
     );
     public final Setting<MineSwitchMode> autoSwitch = sgGeneral.add(new EnumSetting.Builder<MineSwitchMode>()
         .name("AutoSwitch")
-        .description("Automatically switch to a pickaxe.（自動切鎬）")
+        .description("Automatically switch to a pickaxe.")
         .defaultValue(MineSwitchMode.Silent)
         .build()
     );
     public final Setting<Integer> range = sgGeneral.add(new IntSetting.Builder()
         .name("Range")
-        .description("Operation range.（操作距離）")
+        .description("Operation range.")
         .defaultValue(6)
         .min(0)
         .sliderMax(12)
@@ -147,7 +147,7 @@ public class w_PacketMinePlus extends Module {
     );
     public final Setting<Integer> maxBreaks = sgGeneral.add(new IntSetting.Builder()
         .name("TryBreakTime")
-        .description("Maximum mining attempts.（最大嘗試挖掘次數）")
+        .description("Maximum mining attempts.")
         .defaultValue(6)
         .min(0)
         .sliderMax(10)
@@ -155,37 +155,37 @@ public class w_PacketMinePlus extends Module {
     );
     private final Setting<Boolean> preferAnchor = sgGeneral.add(new BoolSetting.Builder()
         .name("PreferAnchor")
-        .description("Prefer respawn anchors.（優先重生錨）")
+        .description("Prefer respawn anchors.")
         .defaultValue(true)
         .build()
     );
     private final Setting<Boolean> preferWeb = sgGeneral.add(new BoolSetting.Builder()
         .name("PreferAutoWeb")
-        .description("Prefer cobwebs.（優先蜘蛛網）")
+        .description("Prefer cobwebs.")
         .defaultValue(true)
         .build()
     );
     private final Setting<Boolean> farCancel = sgGeneral.add(new BoolSetting.Builder()
         .name("FarCancel")
-        .description("Cancel when too far away.（過遠取消）")
+        .description("Cancel when too far away.")
         .defaultValue(true)
         .build()
     );
     private final Setting<Boolean> swing = sgGeneral.add(new BoolSetting.Builder()
         .name("SwingHand")
-        .description("Swing hand.（揮手）")
+        .description("Swing hand.")
         .defaultValue(true)
         .build()
     );
     private final Setting<Boolean> instantMine = sgGeneral.add(new BoolSetting.Builder()
         .name("InstantMine")
-        .description("Instant mine.（秒挖）")
+        .description("Instant mine.")
         .defaultValue(false)
         .build()
     );
     private final Setting<Integer> instantDelay = sgGeneral.add(new IntSetting.Builder()
         .name("InstantDelay")
-        .description("Instant mine delay.（秒挖延遲）")
+        .description("Instant mine delay.")
         .defaultValue(10)
         .min(0)
         .sliderMax(1000)
@@ -193,31 +193,31 @@ public class w_PacketMinePlus extends Module {
     );
     private final Setting<Boolean> fastBypass = sgGeneral.add(new BoolSetting.Builder()
         .name("FastBypass")
-        .description("Fast mining bypass.（快速挖掘繞過）")
+        .description("Fast mining bypass.")
         .defaultValue(true)
         .build()
     );
     private final Setting<Boolean> doubleBreak = sgGeneral.add(new BoolSetting.Builder()
         .name("DoubleBreak")
-        .description("Double break.（雙挖）")
+        .description("Double break.")
         .defaultValue(false)
         .build()
     );
     private final Setting<Boolean> checkGround = sgGeneral.add(new BoolSetting.Builder()
         .name("CheckGround")
-        .description("Check whether on the ground.（檢查是否在地面上）")
+        .description("Check whether on the ground.")
         .defaultValue(true)
         .build()
     );
     private final Setting<Boolean> bypassGround = sgGeneral.add(new BoolSetting.Builder()
         .name("BypassGround")
-        .description("Mine while airborne bypass.（滯空挖掘繞過）")
+        .description("Mine while airborne bypass.")
         .defaultValue(false)
         .build()
     );
     private final Setting<Integer> switchDamage = sgGeneral.add(new IntSetting.Builder()
         .name("SwitchDamage")
-        .description("Mining progress threshold for auto switch.（自動切鎬挖掘進度閾值）")
+        .description("Mining progress threshold for auto switch.")
         .defaultValue(95)
         .min(0)
         .sliderMax(100)
@@ -225,7 +225,7 @@ public class w_PacketMinePlus extends Module {
     );
     private final Setting<Integer> switchTime = sgGeneral.add(new IntSetting.Builder()
         .name("SwitchTime")
-        .description("Time to hold the pickaxe.（持鎬時間）")
+        .description("Time to hold the pickaxe.")
         .defaultValue(100)
         .min(0)
         .sliderMax(1000)
@@ -233,7 +233,7 @@ public class w_PacketMinePlus extends Module {
     );
     public final Setting<Integer> mineDelay = sgGeneral.add(new IntSetting.Builder()
         .name("MineDelay")
-        .description("Mining selection delay.（挖掘選擇延遲）")
+        .description("Mining selection delay.")
         .defaultValue(300)
         .min(0)
         .sliderMax(1000)
@@ -241,7 +241,7 @@ public class w_PacketMinePlus extends Module {
     );
     private final Setting<Integer> packetDelay = sgGeneral.add(new IntSetting.Builder()
         .name("PacketDelay")
-        .description("Bypass packet send delay.（繞過數據包發送延遲）")
+        .description("Bypass packet send delay.")
         .defaultValue(0)
         .min(0)
         .sliderMax(1000)
@@ -249,13 +249,14 @@ public class w_PacketMinePlus extends Module {
     );
     private final Setting<Double> mineDamage = sgGeneral.add(new DoubleSetting.Builder()
         .name("Damage")
-        .description("Total mining progress setting.（總挖掘進度設定）")
+        .description("Total mining progress setting.")
         .defaultValue(0.8)
         .sliderMax(2.0)
         .build()
     );
     private final Setting<Double> animationExp = sgRender.add(new DoubleSetting.Builder()
         .name("Animation Exponent")
+        .description("Exponent of the mining progress render animation.")
         .defaultValue(3)
         .range(0, 10)
         .sliderRange(0, 10)
@@ -263,64 +264,73 @@ public class w_PacketMinePlus extends Module {
     );
     private final Setting<Boolean> renderProgress = sgRender.add(new BoolSetting.Builder()
         .name("RenderProgress")
-        .description("Render progress.（渲染進度）")
+        .description("Render progress.")
         .defaultValue(true)
         .build()
     );
     private final Setting<SettingColor> targetColor = sgRender.add(new ColorSetting.Builder()
         .name("TargetColor")
-        .description("Main mining text color.（主挖文字顏色）")
+        .description("Main mining text color.")
         .defaultValue(new SettingColor(140, 142, 255, 255))
         .build()
     );
     private final Setting<SettingColor> secondColor = sgRender.add(new ColorSetting.Builder()
         .name("SecondColor")
-        .description("Secondary mining text color.（副挖文字顏色）")
+        .description("Secondary mining text color.")
         .defaultValue(new SettingColor(140, 142, 255, 255))
         .build()
     );
     private final Setting<ShapeMode> shapeMode = sgRender.add(new EnumSetting.Builder<ShapeMode>()
         .name("ShapeMode")
+        .description("Render shape mode for the mining box.")
         .defaultValue(ShapeMode.Both)
         .build()
     );
     private final Setting<SettingColor> sideStartColor = sgRender.add(new ColorSetting.Builder()
         .name("SideStart")
+        .description("Start color of the mining box sides.")
         .defaultValue(new SettingColor(140, 142, 255, 50))
         .build()
     );
     private final Setting<SettingColor> sideEndColor = sgRender.add(new ColorSetting.Builder()
         .name("SideEnd")
+        .description("End color of the mining box sides.")
         .defaultValue(new SettingColor(140, 142, 255, 50))
         .build()
     );
     private final Setting<SettingColor> lineStartColor = sgRender.add(new ColorSetting.Builder()
         .name("LineStart")
+        .description("Start color of the mining box lines.")
         .defaultValue(new SettingColor(140, 142, 255, 255))
         .build()
     );
     private final Setting<SettingColor> lineEndColor = sgRender.add(new ColorSetting.Builder()
         .name("LineEnd")
+        .description("End color of the mining box lines.")
         .defaultValue(new SettingColor(140, 142, 255, 255))
         .build()
     );
     private final Setting<SettingColor> secondSideStartColor = sgRender.add(new ColorSetting.Builder()
         .name("SecondSideStart")
+        .description("Start color of the second mining box sides.")
         .defaultValue(new SettingColor(140, 142, 255, 50))
         .build()
     );
     private final Setting<SettingColor> secondSideEndColor = sgRender.add(new ColorSetting.Builder()
         .name("SecondSideEnd")
+        .description("End color of the second mining box sides.")
         .defaultValue(new SettingColor(140, 142, 255, 50))
         .build()
     );
     private final Setting<SettingColor> secondLineStartColor = sgRender.add(new ColorSetting.Builder()
         .name("SecondLineStart")
+        .description("Start color of the second mining box lines.")
         .defaultValue(new SettingColor(140, 142, 255, 255))
         .build()
     );
     private final Setting<SettingColor> secondLineEndColor = sgRender.add(new ColorSetting.Builder()
         .name("SecondLineEnd")
+        .description("End color of the second mining box lines.")
         .defaultValue(new SettingColor(140, 142, 255, 255))
         .build()
     );

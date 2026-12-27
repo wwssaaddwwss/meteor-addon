@@ -20,7 +20,7 @@ public class w_NoCrash extends Module {
 
     private final Setting<Double> distance = settingsgroup.add(new DoubleSetting.Builder()
         .name("distance")
-        .description("Detection range in blocks for obstacles ahead.（偵測距離，前方障礙物的偵測範圍，單位為方塊）")
+        .description("Detection range in blocks for obstacles ahead.")
         .defaultValue(5.0)
         .min(0.0)
         .max(10.0)
@@ -29,7 +29,7 @@ public class w_NoCrash extends Module {
         .build());
 
     public w_NoCrash() {
-        super(wwssAddon.CATEGORY, "w_NoCrash", "Stops or slows elytra flight when a block is ahead to avoid crashing.（鞘翅飛行前方有方塊時減速或停止，避免撞牆）");
+        super(wwssAddon.CATEGORY, "w_NoCrash", "Stops or slows elytra flight when a block is ahead to avoid crashing.");
     }
 
     private boolean hasBlockAhead(double maxDistance) {

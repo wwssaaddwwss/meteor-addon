@@ -63,37 +63,37 @@ public class w_Scaffold extends Module {
 
     private final Setting<Boolean> slabAware = sgGeneral.add(new BoolSetting.Builder()
         .name("Slab Aware")
-        .description("When a slab is at or next to the feet, prefer slab items and place at feet level (LeavesHack Scaffold+ concept).（腳邊有半磚時優先拿半磚並在腳層放置，LeavesHack Scaffold+ 概念）")
+        .description("When a slab is at or next to the feet, prefer slab items and place at feet level (LeavesHack Scaffold+ concept).")
         .defaultValue(true)
         .build());
 
     private final Setting<Boolean> sneakDown = sgGeneral.add(new BoolSetting.Builder()
         .name("Sneak Down")
-        .description("While sneaking, extend the bridge one block lower: place under the feet two cells down first, then place in front of that block. No tower while sneaking.（蹲下時橋面往下一格延伸：先在腳下第二格放方塊，再放置在它前方；蹲下時不 tower）")
+        .description("While sneaking, extend the bridge one block lower: place under the feet two cells down first, then place in front of that block. No tower while sneaking.")
         .defaultValue(true)
         .build());
 
     private final Setting<Boolean> tower = sgGeneral.add(new BoolSetting.Builder()
         .name("Tower")
-        .description("Tower up while holding jump standing still.（站立按住跳躍時向上搭塔）")
+        .description("Tower up while holding jump standing still.")
         .defaultValue(true)
         .build());
 
     private final Setting<TowerMode> towerMode = sgGeneral.add(new EnumSetting.Builder<TowerMode>()
         .name("Tower Mode")
-        .description("Normal is the Alien tower verified on 2b2t.xin (velocity.y=0.42, dip -0.28 after 1.5s). Fast (Meteor fast-tower), Motion and Pulldown (LiquidBounce) are faster-rise modes, opt-in and unverified on 2b2t.xin.（Normal 是已在 2b2t.xin 驗證的 Alien tower（velocity.y=0.42，1.5 秒後 dip -0.28）；Fast（Meteor fast-tower）、Motion 與 Pulldown（LiquidBounce）是快速上升模式，需自行開啟，尚未在 2b2t.xin 驗證）")
+        .description("Normal is the Alien tower verified on 2b2t.xin (velocity.y=0.42, dip -0.28 after 1.5s). Fast (Meteor fast-tower), Motion and Pulldown (LiquidBounce) are faster-rise modes, opt-in and unverified on 2b2t.xin.")
         .defaultValue(TowerMode.Normal)
         .build());
 
     private final Setting<Double> towerSpeed = sgGeneral.add(new DoubleSetting.Builder()
         .name("Tower Speed")
-        .description("Fast mode only: constant upward velocity while towering (Meteor default 0.5).（僅 Fast 模式：搭塔時固定上升速度，Meteor 預設 0.5）")
+        .description("Fast mode only: constant upward velocity while towering (Meteor default 0.5).")
         .defaultValue(0.5).min(0.42).max(1.0).sliderMin(0.42).sliderMax(1.0)
         .build());
 
     private final Setting<Boolean> render = sgRender.add(new BoolSetting.Builder()
         .name("Render")
-        .description("Render a box at the last placed block.（在最後放置的方塊渲染框）")
+        .description("Render a box at the last placed block.")
         .defaultValue(true)
         .build());
 
@@ -102,7 +102,7 @@ public class w_Scaffold extends Module {
     private double jumpOffY = Double.NaN;
 
     public w_Scaffold() {
-        super(wwssAddon.CATEGORY, "w_scaffold", "Scaffold verified on 2b2t.xin: Alien feet-down placement with neighbour fallback, snap rotation and tower, plus slab-aware placement and opt-in fast-rise tower modes.（已在 2b2t.xin 驗證的 scaffold：Alien 腳下放置＋鄰格 fallback＋snap 轉頭＋tower，加上半磚感知放置與可選快速上升 tower 模式）");
+        super(wwssAddon.CATEGORY, "w_scaffold", "Scaffold verified on 2b2t.xin: Alien feet-down placement with neighbour fallback, snap rotation and tower, plus slab-aware placement and opt-in fast-rise tower modes.");
     }
 
     @Override

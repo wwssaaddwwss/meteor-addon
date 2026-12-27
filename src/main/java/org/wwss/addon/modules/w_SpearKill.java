@@ -78,22 +78,22 @@ public class w_SpearKill extends Module {
     // General
     private final Setting<Mode> mode = sgGeneral.add(new EnumSetting.Builder<Mode>()
         .name("mode")
-        .description("Lunge = real velocity, Blink = packet delay, Poke = spoofed speed in place.（Lunge 真實突進，Blink 扣包，Poke 原地偽造速度）")
+        .description("Lunge = real velocity, Blink = packet delay, Poke = spoofed speed in place.")
         .defaultValue(Mode.Lunge)
         .build());
     private final Setting<Boolean> faceTarget = sgGeneral.add(new BoolSetting.Builder()
         .name("face-target")
-        .description("Turn toward the target while charging.（蓄力時輔助轉向目標）")
+        .description("Turn toward the target while charging.")
         .defaultValue(true)
         .build());
     private final Setting<Boolean> disableNoFall = sgGeneral.add(new BoolSetting.Builder()
         .name("disable-nofall")
-        .description("Disable NoFall while charging.（蓄力時停用 NoFall）")
+        .description("Disable NoFall while charging.")
         .defaultValue(true)
         .build());
     private final Setting<Double> hitboxExpand = sgGeneral.add(new DoubleSetting.Builder()
         .name("hitbox-expand")
-        .description("Expand the locked target's client hitbox margin for aiming; does not affect server hit detection and stacks with Meteor Hitboxes.（放大鎖定目標的客戶端碰撞箱邊距以利瞄準，不影響伺服器判定，與 Meteor Hitboxes 疊加）")
+        .description("Expand the locked target's client hitbox margin for aiming; does not affect server hit detection and stacks with Meteor Hitboxes.")
         .defaultValue(0.0)
         .min(0.0)
         .sliderRange(0.0, 1.0)
@@ -102,63 +102,63 @@ public class w_SpearKill extends Module {
     // Target
     private final Setting<Double> range = sgTarget.add(new DoubleSetting.Builder()
         .name("range")
-        .description("How far targets can be picked.（索敵距離）")
+        .description("How far targets can be picked.")
         .defaultValue(12.0)
         .min(2.0)
         .sliderRange(2.0, 256.0)
         .build());
     private final Setting<Integer> fov = sgTarget.add(new IntSetting.Builder()
         .name("fov")
-        .description("Target pick cone angle.（索敵錐形角度）")
+        .description("Target pick cone angle.")
         .defaultValue(90)
         .min(10)
         .sliderRange(10, 360)
         .build());
     private final Setting<Priority> priority = sgTarget.add(new EnumSetting.Builder<Priority>()
         .name("priority")
-        .description("Which target wins in the cone.（錐形內目標優先級）")
+        .description("Which target wins in the cone.")
         .defaultValue(Priority.Crosshair)
         .build());
     private final Setting<Boolean> crosshairFirst = sgTarget.add(new BoolSetting.Builder()
         .name("crosshair-first")
-        .description("Take the entity under crosshair first.（優先準星下實體）")
+        .description("Take the entity under crosshair first.")
         .defaultValue(true)
         .build());
     private final Setting<Boolean> lockTarget = sgTarget.add(new BoolSetting.Builder()
         .name("lock-target")
-        .description("Keep the same target while valid.（鎖定同一目標）")
+        .description("Keep the same target while valid.")
         .defaultValue(true)
         .build());
     private final Setting<Targets> targets = sgTarget.add(new EnumSetting.Builder<Targets>()
         .name("targets")
-        .description("What the charge may aim at.（可瞄準的實體類型，預設只玩家）")
+        .description("What the charge may aim at.")
         .defaultValue(Targets.Players)
         .build());
     private final Setting<Boolean> ignoreFriends = sgTarget.add(new BoolSetting.Builder()
         .name("ignore-friends")
-        .description("Do not target Meteor friends.（不瞄準 Meteor 好友）")
+        .description("Do not target Meteor friends.")
         .defaultValue(true)
         .build());
     private final Setting<Boolean> needSight = sgTarget.add(new BoolSetting.Builder()
         .name("need-sight")
-        .description("Skip targets behind blocks.（跳過牆後目標）")
+        .description("Skip targets behind blocks.")
         .defaultValue(false)
         .build());
     private final Setting<Boolean> ignoreInvisible = sgTarget.add(new BoolSetting.Builder()
         .name("ignore-invisible")
-        .description("Skip invisible entities.（跳過隱身實體）")
+        .description("Skip invisible entities.")
         .defaultValue(false)
         .build());
     private final Setting<Boolean> ignoreSleeping = sgTarget.add(new BoolSetting.Builder()
         .name("ignore-sleeping")
-        .description("Skip sleeping entities.（跳過睡眠實體）")
+        .description("Skip sleeping entities.")
         .defaultValue(true)
         .build());
 
     // Lunge
     private final Setting<Double> spearVelocity = sgLunge.add(new DoubleSetting.Builder()
         .name("spear-velocity")
-        .description("Velocity applied toward the target.（朝目標的速度）")
+        .description("Velocity applied toward the target.")
         .defaultValue(5.0)
         .min(0.0)
         .sliderRange(0.0, 10.0)
@@ -166,13 +166,13 @@ public class w_SpearKill extends Module {
         .build());
     private final Setting<Boolean> stopOnTarget = sgLunge.add(new BoolSetting.Builder()
         .name("stop-on-target")
-        .description("Stop the lunge at the target.（到達目標時停止）")
+        .description("Stop the lunge at the target.")
         .defaultValue(true)
         .visible(() -> mode.get() == Mode.Lunge)
         .build());
     private final Setting<Double> stopDistance = sgLunge.add(new DoubleSetting.Builder()
         .name("stop-distance")
-        .description("Distance to stop from the target hitbox.（距目標碰撞箱的停止距離）")
+        .description("Distance to stop from the target hitbox.")
         .defaultValue(2.0)
         .min(0.0)
         .sliderRange(0.0, 10.0)
@@ -180,7 +180,7 @@ public class w_SpearKill extends Module {
         .build());
     private final Setting<Integer> lungeDelayModifier = sgLunge.add(new IntSetting.Builder()
         .name("lunge-delay-modifier")
-        .description("Percent of charge time before lunging.（蓄力完成百分比時突進）")
+        .description("Percent of charge time before lunging.")
         .defaultValue(100)
         .min(0)
         .sliderRange(0, 100)
@@ -188,13 +188,13 @@ public class w_SpearKill extends Module {
         .build());
     private final Setting<LungeDirection> lungeDirection = sgLunge.add(new EnumSetting.Builder<LungeDirection>()
         .name("lunge-direction")
-        .description("Lunge direction mode.（突進方向模式）")
+        .description("Lunge direction mode.")
         .defaultValue(LungeDirection.DirectionBased)
         .visible(() -> mode.get() == Mode.Lunge)
         .build());
     private final Setting<Double> aboveHeight = sgLunge.add(new DoubleSetting.Builder()
         .name("above-height")
-        .description("Blocks above target for FromAbove.（FromAbove 時高於目標格數）")
+        .description("Blocks above target for FromAbove.")
         .defaultValue(10.0)
         .min(5.0)
         .sliderRange(5.0, 50.0)
@@ -202,7 +202,7 @@ public class w_SpearKill extends Module {
         .build());
     private final Setting<Double> aboveTriggerDistance = sgLunge.add(new DoubleSetting.Builder()
         .name("above-trigger-distance")
-        .description("Distance to start the downward lunge.（開始向下突進的距離）")
+        .description("Distance to start the downward lunge.")
         .defaultValue(3.0)
         .min(1.0)
         .sliderRange(1.0, 10.0)
@@ -210,7 +210,7 @@ public class w_SpearKill extends Module {
         .build());
     private final Setting<Boolean> triggerValidation = sgLunge.add(new BoolSetting.Builder()
         .name("trigger-validation")
-        .description("Validate the area above the target.（檢查目標上方區域有效性）")
+        .description("Validate the area above the target.")
         .defaultValue(true)
         .visible(() -> mode.get() == Mode.Lunge && lungeDirection.get() == LungeDirection.AutoFromAboveFirst)
         .build());
@@ -218,7 +218,7 @@ public class w_SpearKill extends Module {
     // Blink
     private final Setting<Double> flushRange = sgBlink.add(new DoubleSetting.Builder()
         .name("flush-range")
-        .description("Distance to target when flush occurs.（flush 時距目標距離）")
+        .description("Distance to target when flush occurs.")
         .defaultValue(3.0)
         .min(1.0)
         .sliderRange(1.0, 10.0)
@@ -226,13 +226,13 @@ public class w_SpearKill extends Module {
         .build());
     private final Setting<Boolean> blinkLunge = sgBlink.add(new BoolSetting.Builder()
         .name("blink-lunge")
-        .description("Combine Blink with velocity lunging.（Blink 疊加速度突進）")
+        .description("Combine Blink with velocity lunging.")
         .defaultValue(false)
         .visible(() -> mode.get() == Mode.Blink)
         .build());
     private final Setting<Double> forceFlushDistance = sgBlink.add(new DoubleSetting.Builder()
         .name("force-flush-distance")
-        .description("Distance to force a flush.（強制 flush 距離）")
+        .description("Distance to force a flush.")
         .defaultValue(9.5)
         .min(1.0)
         .sliderRange(1.0, 20.0)
@@ -240,7 +240,7 @@ public class w_SpearKill extends Module {
         .build());
     private final Setting<Double> distanceBoost = sgBlink.add(new DoubleSetting.Builder()
         .name("distance-boost")
-        .description("Extra blocks added to start position.（起點後推的額外距離）")
+        .description("Extra blocks added to start position.")
         .defaultValue(0.0)
         .min(0.0)
         .sliderRange(0.0, 10.0)
@@ -248,7 +248,7 @@ public class w_SpearKill extends Module {
         .build());
     private final Setting<Double> blinkLungeStrength = sgBlink.add(new DoubleSetting.Builder()
         .name("blink-lunge-strength")
-        .description("Velocity applied toward target.（朝目標速度）")
+        .description("Velocity applied toward target.")
         .defaultValue(1.0)
         .min(0.1)
         .sliderRange(0.1, 2.0)
@@ -256,7 +256,7 @@ public class w_SpearKill extends Module {
         .build());
     private final Setting<Integer> blinkLungeDelay = sgBlink.add(new IntSetting.Builder()
         .name("blink-lunge-delay")
-        .description("Ticks to charge before lunging.（突進前蓄力 tick）")
+        .description("Ticks to charge before lunging.")
         .defaultValue(15)
         .min(1)
         .sliderRange(1, 30)
@@ -266,7 +266,7 @@ public class w_SpearKill extends Module {
     // Poke
     private final Setting<Double> boost = sgPoke.add(new DoubleSetting.Builder()
         .name("boost")
-        .description("Blocks per tick the server thinks you charge at.（伺服器以為的每 tick 衝刺距離）")
+        .description("Blocks per tick the server thinks you charge at.")
         .defaultValue(9.5)
         .min(1.0)
         .sliderRange(1.0, 22.0)
@@ -276,7 +276,7 @@ public class w_SpearKill extends Module {
     // Render
     private final Setting<Boolean> renderTarget = sgRender.add(new BoolSetting.Builder()
         .name("render-target")
-        .description("Render a box on the target.（渲染目標框）")
+        .description("Render a box on the target.")
         .defaultValue(true)
         .build());
 
@@ -303,7 +303,7 @@ public class w_SpearKill extends Module {
     private boolean noFallToggled;
 
     public w_SpearKill() {
-        super(wwssAddon.CATEGORY, "w_SpearKill", "Passive spear charge helper: Lunge, Blink or Poke movement only while holding right click to charge.（被動矛蓄力輔助，只在按住右鍵蓄力時生效，模塊加工移動，不模擬攻擊）");
+        super(wwssAddon.CATEGORY, "w_SpearKill", "Passive spear charge helper: Lunge, Blink or Poke movement only while holding right click to charge.");
         INSTANCE = this;
     }
 

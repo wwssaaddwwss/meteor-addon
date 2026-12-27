@@ -49,31 +49,32 @@ public class w_BetterElytraFly extends Module {
 
     public final Setting<Boolean> autoStop = sgGeneral.add(new BoolSetting.Builder()
         .name("Stop in Unloaded Chunks")
-        .description("Stops flight movement when the current chunk is unloaded.（目前區塊未載入時停止飛行移動）")
+        .description("Stops flight movement when the current chunk is unloaded.")
         .defaultValue(true)
         .build());
 
     public final Setting<Double> speed = sgGeneral.add(new DoubleSetting.Builder()
         .name("Flight Speed")
-        .description("Horizontal flight speed before acceleration.（加速前的水平飛行速度）")
+        .description("Horizontal flight speed before acceleration.")
         .defaultValue(1.8).min(0.1).sliderMin(0.1).max(20).sliderMax(20)
         .onChanged(this::onInitialSpeedChanged)
         .build());
 
     public final Setting<Double> downSpeed = sgGeneral.add(new DoubleSetting.Builder()
         .name("Descent Speed")
-        .description("Descent speed while sneaking.（潛行時的下降速度）")
+        .description("Descent speed while sneaking.")
         .defaultValue(1).min(0.1).sliderMin(0.1).max(3).sliderMax(3)
         .build());
 
     private final Setting<Boolean> w_NoCrash = sgGeneral.add(new BoolSetting.Builder()
         .name("w_NoCrash")
-        .description("Anti-crash when approaching an obstacle.（接近障礙物時防撞）")
+        .description("Anti-crash when approaching an obstacle.")
         .defaultValue(true)
         .build());
 
     private final Setting<Double> distance = sgGeneral.add(new DoubleSetting.Builder()
         .name("distance")
+        .description("Detection range in blocks for obstacles ahead.")
         .defaultValue(5.0)
         .min(0.0)
         .max(10.0)
@@ -83,21 +84,21 @@ public class w_BetterElytraFly extends Module {
 
     public final Setting<Boolean> speedAcceleration = sgSpeedAcceleration.add(new BoolSetting.Builder()
         .name("Enable")
-        .description("Increases flight speed while gliding.（滑翔時提升飛行速度）")
+        .description("Increases flight speed while gliding.")
         .defaultValue(false)
         .onChanged(value -> speedRamp.reset())
         .build());
 
     public final Setting<Double> speedIncreasePerSecond = sgSpeedAcceleration.add(new DoubleSetting.Builder()
         .name("Speed Increase Per Second")
-        .description("Speed added for each second of active gliding.（滑翔每秒增加的速度）")
+        .description("Speed added for each second of active gliding.")
         .defaultValue(0.1).min(0.0).sliderMin(0.0).max(20.0).sliderMax(2.0)
         .visible(speedAcceleration::get)
         .build());
 
     public final Setting<Double> maxSpeed = sgSpeedAcceleration.add(new DoubleSetting.Builder()
         .name("Max Speed")
-        .description("Maximum accelerated flight speed; never lower than Flight Speed.（加速後的最高飛行速度，不低於飛行速度）")
+        .description("Maximum accelerated flight speed; never lower than Flight Speed.")
         .defaultValue(1.8).min(0.1).sliderMin(0.1).max(20.0).sliderMax(20.0)
         .onChanged(this::onMaxSpeedChanged)
         .visible(speedAcceleration::get)
@@ -105,55 +106,55 @@ public class w_BetterElytraFly extends Module {
 
     public final Setting<Boolean> disableAccelerationWhileAscending = sgSpeedAcceleration.add(new BoolSetting.Builder()
         .name("Disable Acceleration While Ascending")
-        .description("Pauses acceleration while holding jump without reducing current speed.（按住跳躍時暫停加速，不降低目前速度）")
+        .description("Pauses acceleration while holding jump without reducing current speed.")
         .defaultValue(false)
         .visible(speedAcceleration::get)
         .build());
 
     public final Setting<Boolean> resetAfterLagback = sgSpeedAcceleration.add(new BoolSetting.Builder()
         .name("Reset After Lagback")
-        .description("Resets to Flight Speed and holds it for five seconds after a server position correction.（伺服器拉回位置後重置為飛行速度並保持五秒）")
+        .description("Resets to Flight Speed and holds it for five seconds after a server position correction.")
         .defaultValue(true)
         .visible(speedAcceleration::get)
         .build());
 
     private final Setting<Boolean> elytraReplace = sgElytraReplace.add(new BoolSetting.Builder()
         .name("Enabled")
-        .description("Automatically replaces a nearly broken equipped elytra.（自動更換快壞的已裝備鞘翅）")
+        .description("Automatically replaces a nearly broken equipped elytra.")
         .defaultValue(false)
         .build());
 
     private final Setting<Integer> durabilityThreshold = sgElytraReplace.add(new IntSetting.Builder()
         .name("Durability Threshold")
-        .description("Replace the equipped elytra when remaining durability reaches this value.（已裝備鞘翅剩餘耐久達到此值時更換）")
+        .description("Replace the equipped elytra when remaining durability reaches this value.")
         .defaultValue(2).min(1).max(ELYTRA_MAX_DAMAGE - 1).sliderMin(1).sliderMax(ELYTRA_MAX_DAMAGE - 1)
         .visible(elytraReplace::get)
         .build());
 
     private final Setting<Boolean> chatFeedback = sgElytraReplace.add(new BoolSetting.Builder()
         .name("Chat Feedback")
-        .description("Shows replacement and compatibility messages in chat.（在聊天欄顯示更換與相容性訊息）")
+        .description("Shows replacement and compatibility messages in chat.")
         .defaultValue(true)
         .visible(elytraReplace::get)
         .build());
 
     private final Setting<Boolean> onlyWhileFlying = sgElytraReplace.add(new BoolSetting.Builder()
         .name("Only While Flying")
-        .description("Only replaces the equipped elytra while the player is gliding.（只在玩家滑翔時更換已裝備鞘翅）")
+        .description("Only replaces the equipped elytra while the player is gliding.")
         .defaultValue(false)
         .visible(elytraReplace::get)
         .build());
 
     private final Setting<Boolean> inventoryTweaksCompatibility = sgElytraReplace.add(new BoolSetting.Builder()
         .name("InventoryTweaks Compatibility")
-        .description("Temporarily disables Inventory Tweaks while replacing the elytra.（更換鞘翅時暫時停用 Inventory Tweaks）")
+        .description("Temporarily disables Inventory Tweaks while replacing the elytra.")
         .defaultValue(true)
         .visible(elytraReplace::get)
         .build());
 
     private final Setting<Integer> compatibilityDelay = sgElytraReplace.add(new IntSetting.Builder()
         .name("Compatibility Delay")
-        .description("Ticks to wait before restoring Inventory Tweaks after replacement.（更換後等待多少 tick 才恢復 Inventory Tweaks）")
+        .description("Ticks to wait before restoring Inventory Tweaks after replacement.")
         .defaultValue(10).min(1).max(60).sliderMin(1).sliderMax(60)
         .visible(() -> elytraReplace.get() && inventoryTweaksCompatibility.get())
         .build());
@@ -217,7 +218,7 @@ public class w_BetterElytraFly extends Module {
     }
 
     public w_BetterElytraFly(Category category) {
-        super(category, "w_better-elytra-fly", "Improves elytra flight control and can automatically replace a nearly broken elytra. From WaveXinAddon（改善鞘翅飛行控制，快壞的鞘翅會自動更換，來源 WaveXinAddon）");
+        super(category, "w_better-elytra-fly", "Improves elytra flight control and can automatically replace a nearly broken elytra. From WaveXinAddon");
     }
 
     @Override
