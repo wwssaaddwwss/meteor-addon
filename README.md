@@ -1,78 +1,86 @@
 # wwss-Addon
 
+**English** | [繁體中文](README_zh_tw.md)
+
 made by wwssaaddwwss
 
 ## Modules
 
 <table>
   <tr>
-    <th width="20%">模塊</th>
-    <th width="55%">說明</th>
-    <th width="25%">來源</th>
+    <th width="20%">Module</th>
+    <th width="55%">Description</th>
+    <th width="25%">Source</th>
   </tr>
   <tr>
     <td>w_BetterElytraFly</td>
-    <td>Improves elytra flight control and can automatically replace a nearly broken elytra.（適用於xin服的無鞘翅飛行）</td>
+    <td>Improves elytra flight control and can automatically replace a nearly broken elytra. Elytra flight tuned for the 2b2t.xin server.</td>
     <td>WaveXinAddon</td>
   </tr>
   <tr>
     <td>w_NoCrash</td>
-    <td>Stops or slows elytra flight when a block is ahead to avoid crashing.（手搓的，有點耗能，可以攔截到原版，但部分無法攔截）</td>
+    <td>Stops or slows elytra flight when a block is ahead to avoid crashing. Hand-written; somewhat performance-hungry. It can intercept vanilla flight, but not everything.</td>
     <td>-</td>
   </tr>
   <tr>
     <td>w_Burrow</td>
-    <td>Puts an obsidian block at your feet to burrow into it, blocking melee attacks. Default Lag Mode is RealJump (real jump, place at apex, lagback y+12), verified stable on 2b2t.xin, with Hide Jump camera lock and experimental Fall Speed.（卡黑曜石，把自己封進腳下的黑曜石方塊裡擋近戰攻擊；預設 Lag Mode 為 RealJump，真實跳躍 apex 放置 lagback y+12，2b2t.xin 實測穩定，含 Hide Jump 相機鎖定與實驗性 Fall Speed）</td>
-    <td>NyaNRC4/AlienClient1.21.11, TheLiuwentao/Mio-26.2（Detect Mining / Air Place / Head Fill Ender Chest）</td>
+    <td>Puts an obsidian block at your feet to burrow into it, blocking melee attacks. Default Lag Mode is RealJump (real jump, place at apex, lagback y+12), verified stable on 2b2t.xin, with Hide Jump camera lock and experimental Fall Speed.</td>
+    <td>NyaNRC4/AlienClient1.21.11, TheLiuwentao/Mio-26.2 (Detect Mining / Air Place / Head Fill Ender Chest)</td>
   </tr>
   <tr>
     <td>w_PacketMine+</td>
-    <td>Packet mining with double break, instant mine and auto switch.（數據包挖掘，雙挖、秒挖、自動切鎬）</td>
+    <td>Packet mining with double break, instant mine and auto switch.</td>
     <td>MrBZBZ/LeavesHack</td>
   </tr>
   <tr>
     <td>w_CevBreaker</td>
-    <td>Places obsidian and a crystal above the target, mines the obsidian and detonates the crystal.（自動炸頭，在敵人頭上放黑曜石與水晶，挖掉黑曜石後引爆）</td>
+    <td>Places obsidian and a crystal above the target, mines the obsidian and detonates the crystal.</td>
     <td>NyaNRC4/AlienClient1.21.11</td>
   </tr>
   <tr>
     <td>w_SpearKill</td>
-    <td>Passive spear charge helper with Lunge, Blink and Poke movement modes, only while holding right click to charge.（被動矛蓄力輔助，只在按住右鍵蓄力時生效，模塊加工移動，不模擬攻擊）</td>
+    <td>Passive spear charge helper with Lunge, Blink and Poke movement modes, only while holding right click to charge. The module only assists movement; it does not simulate attacks.</td>
     <td>etianl/Trouser-Streak, ahigherdesire/dih-client</td>
   </tr>
   <tr>
     <td>w_MaceKill</td>
-    <td>Passive mace smash helper that fakes a fall before your own mace hit, with totem bypass on Paper and optional AutoStrike.（被動重錘砸擊輔助，揮錘前偽造下落，Paper 可破圖騰，可選接近自動打擊）</td>
+    <td>Passive mace smash helper that fakes a fall before your own mace hit, with totem bypass on Paper and optional AutoStrike.</td>
     <td>etianl/Trouser-Streak, ahigherdesire/dih-client</td>
   </tr>
   <tr>
     <td>w_scaffold</td>
-    <td>Scaffold verified on 2b2t.xin (scaffold1 + scaffold5 from w_scaffold_test): Alien feet-down placement with neighbour fallback, snap rotation and tower, plus slab-aware placement and Sneak Down (sneak to extend the bridge one block lower). Tower Mode (in the General group) Normal is the verified Alien tower; Fast (Meteor fast-tower), Motion and Pulldown (LiquidBounce) are opt-in fast-rise modes unverified on 2b2t.xin.（已在 2b2t.xin 驗證的 scaffold（w_scaffold_test 的 scaffold1＋scaffold5）：Alien 腳下放置＋鄰格 fallback＋snap 轉頭＋tower，加上半磚感知放置與 Sneak Down（蹲下時橋面往下一格延伸）。Tower Mode Normal 是已驗證的 Alien tower；Fast（Meteor fast-tower）、Motion、Pulldown（LiquidBounce）是可選快速上升模式，尚未在 2b2t.xin 驗證）</td>
-    <td>NyaNRC4/AlienClient1.21.11, MrBZBZ/LeavesHack（半磚感知概念）, MeteorDevelopment/meteor-client（Fast）, CCBlueX/LiquidBounce（Motion/Pulldown）</td>
+    <td>Scaffold verified on 2b2t.xin (scaffold1 + scaffold5 from w_scaffold_test): Alien feet-down placement with neighbour fallback, snap rotation and tower, plus slab-aware placement and Sneak Down (sneak to extend the bridge one block lower). Tower Mode (in the General group) Normal is the verified Alien tower; Fast (Meteor fast-tower), Motion and Pulldown (LiquidBounce) are opt-in fast-rise modes unverified on 2b2t.xin.</td>
+    <td>NyaNRC4/AlienClient1.21.11, MrBZBZ/LeavesHack (slab-aware concept), MeteorDevelopment/meteor-client (Fast), CCBlueX/LiquidBounce (Motion/Pulldown)</td>
   </tr>
 </table>
 
-w_CevBreaker 的水晶邏輯可透過 API 自訂：實作 `org.wwss.addon.api.CevCrystalLogic`，用 `CevBreaker.registerCustomCrystalLogic(...)` 註冊，再把模塊的 CrystalLogic 選擇框切到 Custom；預設 Meteor 使用 Meteor 自帶 API 的實作。
+w_CevBreaker's crystal logic can be customized through an API: implement `org.wwss.addon.api.CevCrystalLogic`, register it with `CevBreaker.registerCustomCrystalLogic(...)`, then switch the module's CrystalLogic selector to Custom. The default Meteor option uses an implementation built on Meteor's own API.
 
-## Meteor 翻譯（資源包介面）
+## Meteor Translation (Resource Pack Interface)
 
-Meteor 模塊與設定的顯示文字（title / description）可以像原版一樣用語言檔翻譯，
-跟隨遊戲語言；切換語言或加載/卸載資源包後自動套用，未翻譯的條目保持英文。
-內建繁體中文譯文在 jar 的 `assets/wwss-addon/lang/zh_tw.json`（涵蓋 Meteor Combat 分類
-30 個模塊的 title 與 description，以及 wwss-addon 自己的 8 個模塊與其全部設定的
-title 與 description），資源包放同路徑檔案即可覆寫或擴充。
-wwss-addon 模塊與設定的初始值（code 寫死的 title / description）為全英文，
-中文一律由 `zh_tw.json` 的翻譯 key 提供：遊戲語言切繁體中文顯示中文，
-切英文顯示純英文。
+Meteor module and setting display text (title / description) can be translated
+with language files, just like vanilla, following the game language. Switching
+language or loading/unloading a resource pack applies translations
+automatically; untranslated entries stay in English.
+The built-in Traditional Chinese translations live in the jar at
+`assets/wwss-addon/lang/zh_tw.json` (covering the title and description of the
+30 modules in Meteor's Combat category, plus wwss-addon's own 8 modules and
+all of their settings). A resource pack with a file at the same path can
+override or extend them.
+wwss-addon module and setting initial values (the title / description
+hardcoded in code) are all English; Chinese comes entirely from the
+translation keys in `zh_tw.json`: set the game language to Traditional
+Chinese to see Chinese, or English to see plain English.
 
-Key 格式（`<module-name>` / `<setting-name>` 是模塊/設定的英文 name，例如 `crystal-aura`）：
+Key format (`<module-name>` / `<setting-name>` are the English names of the
+module/setting, e.g. `crystal-aura`):
 
 - `meteor.module.<module-name>.title`
 - `meteor.module.<module-name>.description`
 - `meteor.setting.<module-name>.<setting-name>.title`
 - `meteor.setting.<module-name>.<setting-name>.description`
 
-資源包結構範例（Minecraft 1.21.11，pack_format 75）：
+Example resource pack structure (Minecraft 1.21.11, pack_format 75):
 
 ```
 my-translation.zip
@@ -83,7 +91,7 @@ my-translation.zip
             └── zh_tw.json
 ```
 
-`pack.mcmeta`：
+`pack.mcmeta`:
 
 ```json
 {
@@ -96,7 +104,8 @@ my-translation.zip
 }
 ```
 
-`zh_tw.json` 範例（同 key 會覆寫內建譯文，新 key 則是擴充）：
+`zh_tw.json` example (the same key overrides the built-in translation; a new
+key extends it):
 
 ```json
 {
@@ -106,13 +115,18 @@ my-translation.zip
 }
 ```
 
-注意事項：
+Notes:
 
-- 譯文只改顯示文字，不動模塊/設定的 name，設定檔與指令不受影響；設定分區名（SettingGroup）目前不翻。
-- 同一模塊不同分區有同名設定時，共用同一個翻譯 key。
-- 模塊列表維持英文 title 排序，翻譯在排序後套用。
-- 其他語言同理：遊戲語言切到哪種，就讀 `lang/<語言>.json`（例如 `ja_jp.json`）。
+- Translations only change display text; module/setting names are untouched,
+  so config files and commands are unaffected. Setting group names
+  (SettingGroup) are not translated yet.
+- Settings with the same name in different groups of one module share a
+  single translation key.
+- The module list stays sorted by English title; translations are applied
+  after sorting.
+- Other languages work the same way: whichever language the game is set to,
+  the matching `lang/<language>.json` is read (e.g. `ja_jp.json`).
 
-## License（授權）
+## License
 
-This project is licensed under the GNU General Public License v3.0 (GPL-3.0). See the [LICENSE](LICENSE) file for details.（本專案採用 GNU 通用公共授權 v3.0，詳見 LICENSE 檔案）
+This project is licensed under the GNU General Public License v3.0 (GPL-3.0). See the [LICENSE](LICENSE) file for details.
