@@ -30,6 +30,8 @@ import java.util.Map;
  *   <li>{@code meteor.setting.<module-name>.<setting-name>.title}</li>
  *   <li>{@code meteor.setting.<module-name>.<setting-name>.description}</li>
  *   <li>{@code meteor.setting-group.<module-name>.<group-name>.title}</li>
+ *   <li>{@code meteor.setting-group.<group-name>.title} (generic fallback for
+ *       group names shared by many modules, e.g. {@code General})</li>
  * </ul>
  *
  * <p>On every client resource reload (startup, language switch, resource pack
@@ -83,8 +85,11 @@ public final class MeteorTranslations extends SimpleResourceReloader<Void> {
             accessor.wwss$setDescription(translate("meteor.module." + module.name + ".description", original[1]));
 
             for (SettingGroup group : module.settings) {
-                GROUP_TITLES.put(group,
-                    translate("meteor.setting-group." + module.name + "." + group.name + ".title", group.name));
+                // Module-specific key first, then the generic group-name key
+                // (covers built-in groups like General), then the original name.
+                GROUP_TITLES.put(group, translate(
+                    "meteor.setting-group." + module.name + "." + group.name + ".title",
+                    translate("meteor.setting-group." + group.name + ".title", group.name)));
 
                 for (Setting<?> setting : group) {
                     String[] settingOriginal = ORIGINALS.computeIfAbsent(setting,

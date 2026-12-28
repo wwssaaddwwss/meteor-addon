@@ -74,6 +74,8 @@ Key 格式（`<module-name>` / `<setting-name>` 是模塊/設定的英文 name�
 - `meteor.setting.<module-name>.<setting-name>.title`
 - `meteor.setting.<module-name>.<setting-name>.description`
 - `meteor.setting-group.<module-name>.<group-name>.title`
+- `meteor.setting-group.<group-name>.title`（通用 fallback，查無模塊專屬
+  key 時使用，涵蓋 `General` 這類內建群組）
 
 資源包結構範例（Minecraft 1.21.11，pack_format 75）：
 

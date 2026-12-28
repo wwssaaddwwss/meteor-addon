@@ -397,5 +397,6 @@
   "meteor.setting-group.w_SpearKill.Lunge.title": "Lunge（衝刺）",
   "meteor.setting-group.w_SpearKill.Blink.title": "Blink（瞬移）",
   "meteor.setting-group.w_SpearKill.Poke.title": "Poke（戳擊）",
-  "meteor.setting-group.w_SpearKill.Render.title": "Render（渲染）"
+  "meteor.setting-group.w_SpearKill.Render.title": "Render（渲染）",
+  "meteor.setting-group.General.title": "General（一般）"
 }

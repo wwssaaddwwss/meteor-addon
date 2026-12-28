@@ -80,6 +80,8 @@ module/setting, e.g. `crystal-aura`):
 - `meteor.setting.<module-name>.<setting-name>.title`
 - `meteor.setting.<module-name>.<setting-name>.description`
 - `meteor.setting-group.<module-name>.<group-name>.title`
+- `meteor.setting-group.<group-name>.title` (generic fallback, used when no
+  module-specific key exists; covers built-in groups such as `General`)
 
 Example resource pack structure (Minecraft 1.21.11, pack_format 75):
 
