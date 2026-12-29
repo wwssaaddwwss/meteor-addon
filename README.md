@@ -4,7 +4,7 @@
 
 made by wwssaaddwwss
 
-Snapshot builds are published as the Dev Build prerelease for testing.
+Snapshot builds are published as the Dev Build prerelease for testing. The latest snapshot includes translation layout and Sneak Down fixes.
 
 ## Modules
 
