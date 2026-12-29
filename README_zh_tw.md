@@ -64,8 +64,8 @@ Meteor 模塊與設定的顯示文字（title / description）可以像原版一
 30 個模塊的 title 與 description，以及 wwss-addon 自己的 8 個模塊與其全部設定的
 title 與 description），資源包放同路徑檔案即可覆寫或擴充。
 wwss-addon 模塊與設定的初始值（code 寫死的 title / description）為全英文，
-中文一律由 `zh_tw.json` 的翻譯 key 提供：遊戲語言切繁體中文顯示中文，
-切英文顯示純英文。
+中文一律由 `zh_tw.json` 的翻譯 key 提供：遊戲語言切繁體中文顯示中文
+（title 為 `中文（English）` 格式），切英文顯示純英文。
 
 Key 格式（`<module-name>` / `<setting-name>` 是模塊/設定的英文 name，例如 `crystal-aura`）：
 
@@ -105,9 +105,9 @@ my-translation.zip
 
 ```json
 {
-  "meteor.module.crystal-aura.title": "Crystal Aura（水晶光環）",
+  "meteor.module.crystal-aura.title": "水晶光環（Crystal Aura）",
   "meteor.module.crystal-aura.description": "自動放置並攻擊終界水晶。",
-  "meteor.setting.crystal-aura.place.title": "Place（放置）"
+  "meteor.setting.crystal-aura.place.title": "放置（Place）"
 }
 ```
 

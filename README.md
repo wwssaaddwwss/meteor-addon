@@ -72,7 +72,8 @@ override or extend them.
 wwss-addon module and setting initial values (the title / description
 hardcoded in code) are all English; Chinese comes entirely from the
 translation keys in `zh_tw.json`: set the game language to Traditional
-Chinese to see Chinese, or English to see plain English.
+Chinese to see Chinese (titles in `中文（English）` format), or English
+to see plain English.
 
 Key format (`<module-name>` / `<setting-name>` are the English names of the
 module/setting, e.g. `crystal-aura`):
@@ -114,9 +115,9 @@ key extends it):
 
 ```json
 {
-  "meteor.module.crystal-aura.title": "Crystal Aura（水晶光環）",
+  "meteor.module.crystal-aura.title": "水晶光環（Crystal Aura）",
   "meteor.module.crystal-aura.description": "自動放置並攻擊終界水晶。",
-  "meteor.setting.crystal-aura.place.title": "Place（放置）"
+  "meteor.setting.crystal-aura.place.title": "放置（Place）"
 }
 ```
 

@@ -12,7 +12,9 @@
     "BurrowGameRendererMixin",
     "ModuleTitleAccessor",
     "SettingTitleAccessor",
-    "SettingGroupTitleMixin"
+    "SettingGroupTitleMixin",
+    "WMultiLabelMixin",
+    "WTooltipMixin"
   ],
   "injectors": {
     "defaultRequire": 1
