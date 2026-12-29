@@ -9,6 +9,7 @@ import meteordevelopment.meteorclient.settings.EnumSetting;
 import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.systems.modules.Module;
+import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.utils.player.InvUtils;
 import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 import meteordevelopment.meteorclient.utils.world.BlockUtils;
@@ -72,7 +73,7 @@ public class w_Scaffold extends Module {
 
     private final Setting<Boolean> sneakDown = sgGeneral.add(new BoolSetting.Builder()
         .name("Sneak Down")
-        .description("While sneaking, extend the bridge one block lower: place under the feet two cells down first, then place in front of that block. The cell above the lowered block is temporarily marked unplaceable so normal placement does not refill it and block the descent. No tower while sneaking.")
+        .description("Hold sneak to extend the bridge one block lower: place under the feet two cells down first, then place in front of that block. The cell above the lowered block is temporarily marked unplaceable so normal placement does not refill it and block the descent. The sneak key is intercepted while descending, so the player does not actually sneak and get stuck on the block edge. No tower while sneaking.")
         .defaultValue(true)
         .build());
 
@@ -116,6 +117,26 @@ public class w_Scaffold extends Module {
 
     public w_Scaffold() {
         super(wwssAddon.CATEGORY, "w_scaffold", "Scaffold verified on 2b2t.xin: Alien feet-down placement with neighbour fallback, snap rotation and tower, plus slab-aware placement and opt-in fast-rise tower modes.");
+    }
+
+    /**
+     * Whether ScaffoldSneakInputMixin should swallow the sneak key
+     * this tick: the module reads the raw key itself to run Sneak
+     * Down, and the player must not actually sneak, or vanilla edge
+     * protection (adjustMovementForSneaking) sticks them on the
+     * bridge edge and the descent never happens. Scoped to the
+     * bridging context only: module active, Sneak Down on, a block
+     * in the hotbar, not flying, and either on the ground or mid
+     * descent (a no-place mark is still active while dropping onto
+     * the lowered bridge). Outside that, sneak behaves normally.
+     */
+    public static boolean shouldInterceptSneakKey() {
+        w_Scaffold scaffold = Modules.get().get(w_Scaffold.class);
+        if (scaffold == null || !scaffold.isActive() || !scaffold.sneakDown.get()) return false;
+        if (scaffold.mc.player == null || scaffold.mc.world == null) return false;
+        if (scaffold.mc.player.getAbilities().flying) return false;
+        if (!scaffold.mc.player.isOnGround() && scaffold.sneakDownNoPlace.isEmpty()) return false;
+        return scaffold.findHotbarBlock() != -1;
     }
 
     @Override

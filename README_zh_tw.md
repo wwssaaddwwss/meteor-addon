@@ -49,7 +49,7 @@ made by wwssaaddwwss
   </tr>
   <tr>
     <td>w_scaffold</td>
-    <td>已在 2b2t.xin 驗證的 scaffold（w_scaffold_test 的 scaffold1＋scaffold5）：Alien 腳下放置＋鄰格 fallback＋snap 轉頭＋tower，加上半磚感知放置與 Sneak Down（蹲下時橋面往下一格延伸）。Tower Mode（在 General 群組）Normal 是已驗證的 Alien tower；Fast（Meteor fast-tower）、Motion、Pulldown（LiquidBounce）是可選快速上升模式，尚未在 2b2t.xin 驗證。</td>
+    <td>已在 2b2t.xin 驗證的 scaffold（w_scaffold_test 的 scaffold1＋scaffold5）：Alien 腳下放置＋鄰格 fallback＋snap 轉頭＋tower，加上半磚感知放置與 Sneak Down（按住蹲下橋面往下一格延伸；下降時蹲下鍵被攔截，玩家不會真的蹲下卡在邊緣）。Tower Mode（在 General 群組）Normal 是已驗證的 Alien tower；Fast（Meteor fast-tower）、Motion、Pulldown（LiquidBounce）是可選快速上升模式。注意：Fast/Motion 上升過快，伺服器反作弊可能拉回（lagback），屬正常現象，自行斟酌使用。</td>
     <td>NyaNRC4/AlienClient1.21.11, MrBZBZ/LeavesHack（半磚感知概念）, MeteorDevelopment/meteor-client（Fast）, CCBlueX/LiquidBounce（Motion/Pulldown）</td>
   </tr>
 </table>

@@ -51,7 +51,7 @@ Snapshot builds are published as the Dev Build prerelease for testing. Meteor tr
   </tr>
   <tr>
     <td>w_scaffold</td>
-    <td>Scaffold verified on 2b2t.xin (scaffold1 + scaffold5 from w_scaffold_test): Alien feet-down placement with neighbour fallback, snap rotation and tower, plus slab-aware placement and Sneak Down (sneak to extend the bridge one block lower). Tower Mode (in the General group) Normal is the verified Alien tower; Fast (Meteor fast-tower), Motion and Pulldown (LiquidBounce) are opt-in fast-rise modes unverified on 2b2t.xin.</td>
+    <td>Scaffold verified on 2b2t.xin (scaffold1 + scaffold5 from w_scaffold_test): Alien feet-down placement with neighbour fallback, snap rotation and tower, plus slab-aware placement and Sneak Down (hold sneak to extend the bridge one block lower; the sneak key is intercepted while descending so you do not actually sneak and stick on the edge). Tower Mode (in the General group) Normal is the verified Alien tower; Fast (Meteor fast-tower), Motion and Pulldown (LiquidBounce) are opt-in fast-rise modes. Note: Fast/Motion rise quickly and server anti-cheat may lagback (pull you back) - that is expected behaviour, use at your own discretion.</td>
     <td>NyaNRC4/AlienClient1.21.11, MrBZBZ/LeavesHack (slab-aware concept), MeteorDevelopment/meteor-client (Fast), CCBlueX/LiquidBounce (Motion/Pulldown)</td>
   </tr>
 </table>

@@ -9,7 +9,8 @@
     "SpearKillEntityMixin",
     "PlayerInteractEntityAccessor",
     "BurrowCameraMixin",
-    "BurrowGameRendererMixin"
+    "BurrowGameRendererMixin",
+    "ScaffoldSneakInputMixin"
   ],
   "injectors": {
     "defaultRequire": 1

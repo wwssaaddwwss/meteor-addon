@@ -312,7 +312,7 @@
   "meteor.setting.w_scaffold.Slab Aware.title": "半磚感知（Slab Aware）",
   "meteor.setting.w_scaffold.Slab Aware.description": "腳邊有半磚時優先拿半磚並在腳層放置，LeavesHack Scaffold+ 概念。",
   "meteor.setting.w_scaffold.Sneak Down.title": "蹲下下放（Sneak Down）",
-  "meteor.setting.w_scaffold.Sneak Down.description": "蹲下時橋面往下一格延伸：先在腳下第二格放方塊，再放置在它前方；下層方塊上方那格暫時標記不可放置，避免一般放置補回去擋住下降；蹲下時不 tower。",
+  "meteor.setting.w_scaffold.Sneak Down.description": "按住蹲下橋面往下一格延伸：先在腳下第二格放方塊，再放置在它前方；下層方塊上方那格暫時標記不可放置，避免一般放置補回去擋住下降；下降時蹲下鍵被攔截，玩家不會真的蹲下卡在方塊邊緣；蹲下時不 tower。",
   "meteor.setting.w_scaffold.Tower.title": "塔樓（Tower）",
   "meteor.setting.w_scaffold.Tower.description": "站立按住跳躍時向上搭塔。",
   "meteor.setting.w_scaffold.Tower Mode.title": "塔樓模式（Tower Mode）",
