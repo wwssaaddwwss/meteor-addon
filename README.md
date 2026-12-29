@@ -4,7 +4,7 @@
 
 made by wwssaaddwwss
 
-Snapshot builds are published as the Dev Build prerelease for testing. The latest snapshot includes translation layout and Sneak Down fixes.
+Snapshot builds are published as the Dev Build prerelease for testing. Meteor translation is temporarily disabled (resources kept, see below); the Sneak Down fix is included.
 
 ## Modules
 
@@ -59,6 +59,14 @@ Snapshot builds are published as the Dev Build prerelease for testing. The lates
 w_CevBreaker's crystal logic can be customized through an API: implement `org.wwss.addon.api.CevCrystalLogic`, register it with `CevBreaker.registerCustomCrystalLogic(...)`, then switch the module's CrystalLogic selector to Custom. The default Meteor option uses an implementation built on Meteor's own API.
 
 ## Meteor Translation (Resource Pack Interface)
+
+> **Temporarily disabled:** some modules still render incorrectly with
+> translated text, so translation is currently turned off entirely and the
+> GUI shows stock Meteor text. All resources are kept (`zh_tw.json`, the
+> translation code and its mixins); to restore, set
+> `MeteorTranslations.ENABLED` to `true` and re-add the five translation
+> mixins to `wwss-addon.mixins.json`. The description below documents the
+> interface as it works when enabled.
 
 Meteor module and setting display text (title / description) can be translated
 with language files, just like vanilla, following the game language. Switching

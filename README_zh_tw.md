@@ -58,6 +58,11 @@ w_CevBreaker 的水晶邏輯可透過 API 自訂：實作 `org.wwss.addon.api.Ce
 
 ## Meteor 翻譯（資源包介面）
 
+> **暫時停用：** 部分模塊套用譯文後顯示仍有問題，翻譯目前整個關閉，介面顯示
+> 原版 Meteor 文字。資源全部保留（`zh_tw.json`、翻譯程式碼與其 mixin）；
+> 恢復方式：把 `MeteorTranslations.ENABLED` 改為 `true`，並把五個翻譯 mixin
+> 加回 `wwss-addon.mixins.json`。以下說明為啟用時的介面行為。
+
 Meteor 模塊與設定的顯示文字（title / description）可以像原版一樣用語言檔翻譯，
 跟隨遊戲語言；切換語言或加載/卸載資源包後自動套用，未翻譯的條目保持英文。
 內建繁體中文譯文在 jar 的 `assets/wwss-addon/lang/zh_tw.json`（涵蓋 Meteor Combat 分類

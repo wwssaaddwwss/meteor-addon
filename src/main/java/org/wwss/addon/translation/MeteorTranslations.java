@@ -45,8 +45,20 @@ import java.util.Map;
  *
  * <p>Note: settings with the same name in different groups of one module
  * share a translation key.
+ *
+ * <p><b>Temporarily disabled</b> ({@link #ENABLED} is {@code false}): some
+ * modules still render incorrectly with translated text, so nothing is
+ * applied and the GUI shows stock Meteor text. All resources are kept
+ * ({@code zh_tw.json}, this class and the translation mixins). To restore:
+ * set {@link #ENABLED} to {@code true} and re-add {@code ModuleTitleAccessor},
+ * {@code SettingTitleAccessor}, {@code SettingGroupTitleMixin},
+ * {@code WMultiLabelMixin} and {@code WTooltipMixin} to
+ * {@code wwss-addon.mixins.json}.
  */
 public final class MeteorTranslations extends SimpleResourceReloader<Void> {
+    /** Master switch for the whole translation feature; see class doc. */
+    public static final boolean ENABLED = false;
+
     private static final Identifier ID = Identifier.of("wwss-addon", "meteor_translations");
 
     /** Original {title, description} per module/setting, captured before first apply. */
@@ -57,6 +69,7 @@ public final class MeteorTranslations extends SimpleResourceReloader<Void> {
 
     /** Translated group title for the settings GUI, or the original name when untranslated. */
     public static String groupTitle(SettingGroup group) {
+        if (!ENABLED) return group.name;
         return GROUP_TITLES.getOrDefault(group, group.name);
     }
 
@@ -64,6 +77,7 @@ public final class MeteorTranslations extends SimpleResourceReloader<Void> {
     }
 
     public static void register() {
+        if (!ENABLED) return;
         ResourceLoader loader = ResourceLoader.get(ResourceType.CLIENT_RESOURCES);
         loader.registerReloader(ID, new MeteorTranslations());
         // Run after vanilla languages are loaded so I18n reflects the new language/packs.
