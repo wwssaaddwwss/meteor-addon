@@ -4,6 +4,8 @@
 
 made by wwssaaddwwss
 
+Snapshot builds are published as the Dev Build prerelease for testing.
+
 ## Modules
 
 <table>
