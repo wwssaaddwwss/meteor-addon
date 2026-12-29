@@ -25,6 +25,9 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.wwss.addon.wwssAddon;
 
+import java.util.HashSet;
+import java.util.Set;
+
 /**
  * w_scaffold: formal scaffold merging the two presets verified on
  * 2b2t.xin in w_scaffold_test (2026-12-20): scaffold1 Alien
@@ -69,7 +72,7 @@ public class w_Scaffold extends Module {
 
     private final Setting<Boolean> sneakDown = sgGeneral.add(new BoolSetting.Builder()
         .name("Sneak Down")
-        .description("While sneaking, extend the bridge one block lower: place under the feet two cells down first, then place in front of that block. No tower while sneaking.")
+        .description("While sneaking, extend the bridge one block lower: place under the feet two cells down first, then place in front of that block. The cell above the lowered block is temporarily marked unplaceable so normal placement does not refill it and block the descent. No tower while sneaking.")
         .defaultValue(true)
         .build());
 
@@ -101,6 +104,16 @@ public class w_Scaffold extends Module {
     private int towerTicks;
     private double jumpOffY = Double.NaN;
 
+    // Sneak Down descent guard: cells temporarily marked unplaceable
+    // (the cell above each lowered target, i.e. the normal bridge
+    // level in front). Without this, normal feet-down placement
+    // refills that cell while the player drops onto the lowered
+    // bridge and blocks the descent. Marks clear when the player
+    // lands on the lowered bridge, walks away, after a timeout, or
+    // when the module is toggled.
+    private final Set<BlockPos> sneakDownNoPlace = new HashSet<>();
+    private int sneakDownNoPlaceTicks;
+
     public w_Scaffold() {
         super(wwssAddon.CATEGORY, "w_scaffold", "Scaffold verified on 2b2t.xin: Alien feet-down placement with neighbour fallback, snap rotation and tower, plus slab-aware placement and opt-in fast-rise tower modes.");
     }
@@ -119,6 +132,8 @@ public class w_Scaffold extends Module {
         lastPlaced = null;
         towerTicks = 0;
         jumpOffY = Double.NaN;
+        sneakDownNoPlace.clear();
+        sneakDownNoPlaceTicks = 0;
     }
 
     @EventHandler
@@ -127,6 +142,7 @@ public class w_Scaffold extends Module {
         if (mc.player.isUsingItem()) return;
 
         BlockPos feet = mc.player.getBlockPos();
+        updateSneakDownNoPlace(feet);
 
         if (sneakDown.get() && mc.options.sneakKey.isPressed()) {
             tickSneakDown(feet);
@@ -148,7 +164,7 @@ public class w_Scaffold extends Module {
         }
 
         boolean placed = false;
-        if (mc.world.getBlockState(placePos).isReplaceable()) {
+        if (!sneakDownNoPlace.contains(placePos) && mc.world.getBlockState(placePos).isReplaceable()) {
             if (BlockUtils.getPlaceSide(placePos) == null) {
                 BlockPos best = nearestPlaceableNeighbour(placePos);
                 if (best != null) placePos = best;
@@ -181,7 +197,30 @@ public class w_Scaffold extends Module {
         }
         if (!mc.world.getBlockState(support).isReplaceable()) {
             place(target, slot);
+            // Mark the cell above the lowered target (normal bridge
+            // level in front) unplaceable until the descent finishes,
+            // so normal placement does not refill it and block the drop.
+            sneakDownNoPlace.add(target.up());
+            sneakDownNoPlaceTicks = 100;
         }
+    }
+
+    private void updateSneakDownNoPlace(BlockPos feet) {
+        if (sneakDownNoPlace.isEmpty()) return;
+
+        // Landed on the lowered bridge: feet reached the marked
+        // level (one above the lowered target) while on ground.
+        if (mc.player.isOnGround()
+            && sneakDownNoPlace.stream().anyMatch(pos -> feet.getY() <= pos.getY())) {
+            sneakDownNoPlace.clear();
+            sneakDownNoPlaceTicks = 0;
+            return;
+        }
+
+        // Walked away from a marked cell, or the mark timed out
+        // (5 seconds after the last Sneak Down placement).
+        sneakDownNoPlace.removeIf(pos -> mc.player.squaredDistanceTo(pos.toCenterPos()) > 16.0);
+        if (--sneakDownNoPlaceTicks <= 0) sneakDownNoPlace.clear();
     }
 
     private boolean isSlabMode(BlockPos feet) {
@@ -271,6 +310,7 @@ public class w_Scaffold extends Module {
         for (Direction side : Direction.values()) {
             if (side == Direction.UP) continue;
             BlockPos candidate = placePos.offset(side);
+            if (sneakDownNoPlace.contains(candidate)) continue;
             if (!mc.world.getBlockState(candidate).isReplaceable()) continue;
             if (BlockUtils.getPlaceSide(candidate) == null) continue;
             double distance = mc.player.squaredDistanceTo(candidate.toCenterPos());
