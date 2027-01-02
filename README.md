@@ -54,6 +54,11 @@ Snapshot builds are published as the Dev Build prerelease for testing. Meteor tr
     <td>Scaffold verified on 2b2t.xin (scaffold1 + scaffold5 from w_scaffold_test): Alien feet-down placement with neighbour fallback, snap rotation and tower, plus slab-aware placement and Sneak Down (hold sneak to extend the bridge one block lower; the sneak key is intercepted while descending so you do not actually sneak and stick on the edge). Tower Mode (in the General group) Normal is the verified Alien tower; Fast (Meteor fast-tower), Motion and Pulldown (LiquidBounce) are opt-in fast-rise modes. Note: Fast/Motion rise quickly and server anti-cheat may lagback (pull you back) - that is expected behaviour, use at your own discretion.</td>
     <td>NyaNRC4/AlienClient1.21.11, MrBZBZ/LeavesHack (slab-aware concept), MeteorDevelopment/meteor-client (Fast), CCBlueX/LiquidBounce (Motion/Pulldown)</td>
   </tr>
+  <tr>
+    <td>w_ShulkerSpread</td>
+    <td>Spreads shulker box contents as panels on the left of container screens (one panel per box, 9 columns, colour strip on top, identical boxes deduplicated with an xN counter, compact mode merges equal items). Hover a spread item to see its full tooltip, click a panel to take that box out into your inventory. Scroll with the mouse wheel over the panels.</td>
+    <td>Lotus (xiaohe66) preview tool mechanism, reimplemented from scratch; Lotus is closed source, no code copied</td>
+  </tr>
 </table>
 
 w_CevBreaker's crystal logic can be customized through an API: implement `org.wwss.addon.api.CevCrystalLogic`, register it with `CevBreaker.registerCustomCrystalLogic(...)`, then switch the module's CrystalLogic selector to Custom. The default Meteor option uses an implementation built on Meteor's own API.
@@ -74,7 +79,7 @@ language or loading/unloading a resource pack applies translations
 automatically; untranslated entries stay in English.
 The built-in Traditional Chinese translations live in the jar at
 `assets/wwss-addon/lang/zh_tw.json` (covering the title and description of the
-30 modules in Meteor's Combat category, plus wwss-addon's own 8 modules and
+30 modules in Meteor's Combat category, plus wwss-addon's own 9 modules and
 all of their settings). A resource pack with a file at the same path can
 override or extend them.
 wwss-addon module and setting initial values (the title / description

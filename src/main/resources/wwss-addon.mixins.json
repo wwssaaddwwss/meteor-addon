@@ -10,7 +10,8 @@
     "PlayerInteractEntityAccessor",
     "BurrowCameraMixin",
     "BurrowGameRendererMixin",
-    "ScaffoldSneakInputMixin"
+    "ScaffoldSneakInputMixin",
+    "ShulkerSpreadHandledScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

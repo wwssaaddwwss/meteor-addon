@@ -52,6 +52,11 @@ made by wwssaaddwwss
     <td>已在 2b2t.xin 驗證的 scaffold（w_scaffold_test 的 scaffold1＋scaffold5）：Alien 腳下放置＋鄰格 fallback＋snap 轉頭＋tower，加上半磚感知放置與 Sneak Down（按住蹲下橋面往下一格延伸；下降時蹲下鍵被攔截，玩家不會真的蹲下卡在邊緣）。Tower Mode（在 General 群組）Normal 是已驗證的 Alien tower；Fast（Meteor fast-tower）、Motion、Pulldown（LiquidBounce）是可選快速上升模式。注意：Fast/Motion 上升過快，伺服器反作弊可能拉回（lagback），屬正常現象，自行斟酌使用。</td>
     <td>NyaNRC4/AlienClient1.21.11, MrBZBZ/LeavesHack（半磚感知概念）, MeteorDevelopment/meteor-client（Fast）, CCBlueX/LiquidBounce（Motion/Pulldown）</td>
   </tr>
+  <tr>
+    <td>w_ShulkerSpread</td>
+    <td>界伏盒平鋪：開容器界面時把所有界伏盒內容一盒一面板平鋪在畫面左邊（9 列、頂部色條標盒色、相同內容去重標 xN、緊湊模式合併同物品）。游標移到平鋪物品上顯示完整 tooltip（物品資訊），點擊面板取出該界伏盒到背包，面板區滾輪捲動。</td>
+    <td>Lotus（xiaohe66）預覽工具機制參考，自己重寫；Lotus 為閉源，未抄碼</td>
+  </tr>
 </table>
 
 w_CevBreaker 的水晶邏輯可透過 API 自訂：實作 `org.wwss.addon.api.CevCrystalLogic`，用 `CevBreaker.registerCustomCrystalLogic(...)` 註冊，再把模塊的 CrystalLogic 選擇框切到 Custom；預設 Meteor 使用 Meteor 自帶 API 的實作。
@@ -66,7 +71,7 @@ w_CevBreaker 的水晶邏輯可透過 API 自訂：實作 `org.wwss.addon.api.Ce
 Meteor 模塊與設定的顯示文字（title / description）可以像原版一樣用語言檔翻譯，
 跟隨遊戲語言；切換語言或加載/卸載資源包後自動套用，未翻譯的條目保持英文。
 內建繁體中文譯文在 jar 的 `assets/wwss-addon/lang/zh_tw.json`（涵蓋 Meteor Combat 分類
-30 個模塊的 title 與 description，以及 wwss-addon 自己的 8 個模塊與其全部設定的
+30 個模塊的 title 與 description，以及 wwss-addon 自己的 9 個模塊與其全部設定的
 title 與 description），資源包放同路徑檔案即可覆寫或擴充。
 wwss-addon 模塊與設定的初始值（code 寫死的 title / description）為全英文，
 中文一律由 `zh_tw.json` 的翻譯 key 提供：遊戲語言切繁體中文顯示中文

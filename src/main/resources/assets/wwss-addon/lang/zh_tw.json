@@ -398,5 +398,19 @@
   "meteor.setting-group.w_SpearKill.Blink.title": "瞬移（Blink）",
   "meteor.setting-group.w_SpearKill.Poke.title": "戳擊（Poke）",
   "meteor.setting-group.w_SpearKill.Render.title": "渲染（Render）",
-  "meteor.setting-group.General.title": "一般（General）"
+  "meteor.setting-group.General.title": "一般（General）",
+  "meteor.module.w_ShulkerSpread.title": "界伏盒平鋪（w ShulkerSpread）",
+  "meteor.module.w_ShulkerSpread.description": "開容器界面時把界伏盒內容平鋪在畫面左邊，懸停看物品資訊，點擊面板取出該界伏盒。",
+  "meteor.setting.w_ShulkerSpread.Compact.title": "緊湊模式（Compact）",
+  "meteor.setting.w_ShulkerSpread.Compact.description": "同物品合併加總、跳過空格；關閉則保留原始槽位補滿 27 格。",
+  "meteor.setting.w_ShulkerSpread.Left Margin.title": "左邊距（Left Margin）",
+  "meteor.setting.w_ShulkerSpread.Left Margin.description": "平鋪面板與畫面左邊的距離。",
+  "meteor.setting.w_ShulkerSpread.Top Margin.title": "上邊距（Top Margin）",
+  "meteor.setting.w_ShulkerSpread.Top Margin.description": "第一塊面板與畫面上邊的距離。",
+  "meteor.setting.w_ShulkerSpread.Gap.title": "間距（Gap）",
+  "meteor.setting.w_ShulkerSpread.Gap.description": "面板之間的垂直間距。",
+  "meteor.setting.w_ShulkerSpread.Scale.title": "縮放（Scale）",
+  "meteor.setting.w_ShulkerSpread.Scale.description": "平鋪面板的縮放比例。",
+  "meteor.setting.w_ShulkerSpread.Background Alpha.title": "背景透明度（Background Alpha）",
+  "meteor.setting.w_ShulkerSpread.Background Alpha.description": "面板背景不透明度，0 全透明、255 全不透明。"
 }
